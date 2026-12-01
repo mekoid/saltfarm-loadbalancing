@@ -34,10 +34,12 @@ The configuration checked on **December 2, 2026** had the heterogeneous capacity
 ### Request and monitoring flow
 
 <p align="center">
-  <a href="docs/request-monitoring-flowchart.svg">
-    <img src="docs/request-monitoring-flowchart.svg" alt="Flowchart from DNS lookup to the HTTP response, with branches for RR, WRR, and Least Connections and a separate monitoring path" width="100%">
+  <a href="docs/http-request-flowchart.svg">
+    <img src="docs/http-request-flowchart.svg" alt="HTTP request flow from DNS lookup to the client response, with branches for Round Robin, Weighted Round Robin, and Least Connections" width="760">
   </a>
 </p>
+
+Prometheus periodically scrapes the three FastAPI backends and the Proxmox host collector. Grafana queries Prometheus to display request rates, latency, and container resource usage.
 
 **Component map · source code**
 

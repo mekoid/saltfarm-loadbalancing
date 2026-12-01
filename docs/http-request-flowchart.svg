@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="610" viewBox="0 0 760 610" role="img" aria-labelledby="title description">
+  <title id="title">HTTP request flow</title>
+  <desc id="description">The client resolves tambakgaram.tripens through Dnsmasq and connects to Nginx. The configured algorithm selects one of three FastAPI backends. Nginx returns the backend response to the client.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0l8 4-8 4z" fill="#475569"/>
+    </marker>
+    <style>
+      text { fill: #1e293b; font: 16px system-ui, sans-serif; text-anchor: middle; }
+      .detail { fill: #475569; font-size: 14px; }
+      .branch { fill: #254c70; font-size: 14px; font-weight: 600; }
+      .node { fill: #fff; stroke: #64748b; stroke-width: 1.4; }
+      .terminal { fill: #f1f5f9; }
+      .decision { fill: #eaf1f7; stroke: #416483; }
+      .edge { fill: none; stroke: #475569; stroke-width: 1.5; }
+      .arrow { marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x=".5" y=".5" width="759" height="609" fill="#fff" stroke="#d5dde5"/>
+
+  <!-- Request path -->
+  <g class="edge arrow">
+    <path d="M380 69v24"/>
+    <path d="M380 147v27"/>
+    <path d="M380 216v25"/>
+    <path d="M258 281H136v64"/>
+    <path d="M380 321v24"/>
+    <path d="M502 281h122v64"/>
+    <path d="M380 430v24"/>
+    <path d="M380 508v25"/>
+  </g>
+  <path class="edge" d="M136 400v30h488v-30M380 400v30"/>
+
+  <rect class="node terminal" x="270" y="29" width="220" height="40" rx="20"/>
+  <text x="380" y="55">Start request</text>
+
+  <rect class="node" x="235" y="94" width="290" height="53"/>
+  <text x="380" y="116">Resolve tambakgaram.tripens</text>
+  <text class="detail" x="380" y="137">Dnsmasq</text>
+
+  <rect class="node" x="235" y="175" width="290" height="41"/>
+  <text x="380" y="201">Send HTTP request to Nginx</text>
+
+  <path class="node decision" d="M380 241l122 40-122 40-122-40z"/>
+  <text x="380" y="277">Configured</text>
+  <text x="380" y="296">algorithm?</text>
+
+  <text class="branch" x="196" y="272">RR</text>
+  <text class="branch" x="404" y="338">WRR</text>
+  <text class="branch" x="564" y="272">LC</text>
+
+  <rect class="node" x="26" y="346" width="220" height="54"/>
+  <text x="136" y="369">Rotate among backends</text>
+  <text class="detail" x="136" y="390">Equal weights</text>
+
+  <rect class="node" x="270" y="346" width="220" height="54"/>
+  <text x="380" y="369">Select by weight</text>
+  <text class="detail" x="380" y="390">1:1:1 or 1:2:3</text>
+
+  <rect class="node" x="514" y="346" width="220" height="54"/>
+  <text x="624" y="369">Select the backend with</text>
+  <text class="detail" x="624" y="390">the fewest active connections</text>
+
+  <rect class="node" x="235" y="455" width="290" height="53"/>
+  <text x="380" y="477">Process request on FastAPI</text>
+  <text class="detail" x="380" y="498">CT 101, 102, or 103</text>
+
+  <rect class="node terminal" x="235" y="534" width="290" height="46" rx="23"/>
+  <text x="380" y="563">Client receives response via Nginx</text>
+</svg>
