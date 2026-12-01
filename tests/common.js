@@ -4,9 +4,10 @@ import { check } from 'k6';
 import { Counter } from 'k6/metrics';
 
 const perBackend = new Counter('backend_responses');
-const rate = Number(__ENV.RATE || 1);
+const rate = Number(__ENV.RPS || __ENV.RATE || 1);
 const vus = Number(__ENV.VUS || 64);
 const maxVus = Number(__ENV.MAX_VUS || vus);
+const baseUrl = (__ENV.BASE_URL || 'http://tambakgaram.tripens').replace(/\/+$/, '');
 export const options = {
   scenarios: {
     workload: {
@@ -21,7 +22,7 @@ export const options = {
 export function request(variable, allHeavy = false) {
   const slot = exec.scenario.iterationInTest % 10;
   const level = allHeavy ? 'heavy' : variable ? (slot < 5 ? 'light' : slot < 8 ? 'medium' : 'heavy') : 'medium';
-  const response = http.get(__ENV.BASE_URL + '/api/workload/' + level, {
+  const response = http.get(baseUrl + '/api/workload/' + level, {
     tags: { level }, timeout: '32s',
   });
   const hostname = response.headers['X-Backend-Hostname'];

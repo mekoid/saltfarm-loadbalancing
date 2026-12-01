@@ -37,6 +37,8 @@ The calibrated default baseline is 400 req/s: low/medium/high offer 80/200/360 r
 
 To benchmark `/api/statistics` specifically, run `RPS=100 DURATION=60s k6 run tests/statistics.js`. Override `BASE_URL`, `RPS`, `DURATION`, `VUS`, and `MAX_VUS` as needed; output includes per-backend response counts.
 
+The workload benchmark accepts `RPS` and defaults `BASE_URL` to the local load balancer: `k6 run -e RPS=100 tests/benchmark.js`.
+
 ## Private local DNS (optional)
 
 The deployment can expose `tambakgaram.tripens`, `monitoring.tripens`, and `proxmox.tripens` through a local Dnsmasq service. These names resolve only for clients configured to use the project's DNS server. See [DNS setup](docs/dns.md). Client resolver configuration requires explicit interface, profile, and DNS address environment variables.
