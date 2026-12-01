@@ -18,9 +18,9 @@ export const options = {
   summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'min', 'max', 'count'],
   thresholds: __ENV.ENFORCE_THRESHOLDS === '1' ? { checks: ['rate>=0.99'], http_req_failed: ['rate<=0.01'] } : {},
 };
-export function request(variable) {
+export function request(variable, allHeavy = false) {
   const slot = exec.scenario.iterationInTest % 10;
-  const level = variable ? (slot < 5 ? 'light' : slot < 8 ? 'medium' : 'heavy') : 'medium';
+  const level = allHeavy ? 'heavy' : variable ? (slot < 5 ? 'light' : slot < 8 ? 'medium' : 'heavy') : 'medium';
   const response = http.get(__ENV.BASE_URL + '/api/workload/' + level, {
     tags: { level }, timeout: '32s',
   });

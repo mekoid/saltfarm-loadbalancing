@@ -30,7 +30,7 @@ def main() -> int:
     parser.add_argument("--base-url", default=env("BASE_URL", "http://tambakgaram.tripens"))
     parser.add_argument("--baseline", default=env("BASELINE", "400"), type=int,
                         help="baseline capacity in requests/second (default: 400, calibrated near saturation)")
-    parser.add_argument("--workload", choices=("uniform", "variable"), default=env("WORKLOAD", "uniform"))
+    parser.add_argument("--workload", choices=("uniform", "variable", "heavy"), default=env("WORKLOAD", "uniform"))
     parser.add_argument("--duration", default=env("DURATION", "60s"))
     parser.add_argument("--vus", default=env("VUS", "64"), type=int,
                         help="pre-allocated k6 virtual users")
@@ -70,7 +70,7 @@ def main() -> int:
     if level not in level_percent:
         print("LEVEL must be low, medium, or high", file=sys.stderr)
         return 2
-    test_file = {"uniform": "uniform.js", "variable": "variable.js"}.get(workload)
+    test_file = {"uniform": "uniform.js", "variable": "variable.js", "heavy": "heavy.js"}.get(workload)
     if test_file is None:
         print("WORKLOAD must be uniform or variable", file=sys.stderr)
         return 2
