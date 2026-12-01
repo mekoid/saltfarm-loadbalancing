@@ -1,0 +1,41 @@
+# Salt Farm Monitoring & Load Balancing
+
+Project for evaluating Round Robin (RR), Weighted Round Robin (WRR), and Least Connections (LC) across three FastAPI backends with homogeneous and heterogeneous CPU quotas.
+
+## Components
+
+- FastAPI dashboard and deterministic simulated sensor data on three identical backends.
+- Nginx load balancer with switchable RR, WRR, and LC configurations.
+- Prometheus metrics and a provisioned Grafana dashboard, including per-backend performance panels.
+- k6 workloads and scripts to run and analyze reproducible experiments.
+- Bash deployment and capacity controls, plus an Ansible orchestration playbook for existing Proxmox LXC containers.
+
+## Local development
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r app/requirements.txt
+uvicorn app.main:app --app-dir app --reload
+```
+
+The application is available at `http://127.0.0.1:8000`. API endpoints are listed in `docs/architecture.md`.
+
+## Deployment
+
+Deployment targets an existing Proxmox VE host and CT 100–104; it does not create containers. Read [deployment docs](docs/deployment.md) and [Ansible instructions](ansible/README.md) before applying changes. Ansible inventory and SSH credentials are local operator configuration and must not be committed.
+
+## Load testing
+
+Example low-level check through the configured load balancer:
+
+```bash
+BASE_URL=http://tambakgaram.tripens LEVEL=low DURATION=20s scripts/stress-test.sh
+```
+
+See [methodology](docs/methodology.md) for the experimental matrix and [stress script](scripts/stress-test.sh) for supported options. Generated measurements belong in `results/` and are excluded from Git by default; publish only reviewed, anonymized summaries.
+
+## Private local DNS (optional)
+
+The deployment can expose `tambakgaram.tripens`, `monitoring.tripens`, and `proxmox.tripens` through a local Dnsmasq service. These names resolve only for clients configured to use the project's DNS server. See [DNS setup](docs/dns.md). Client resolver configuration requires explicit interface, profile, and DNS address environment variables.
+# saltfarm-loadbalancing
