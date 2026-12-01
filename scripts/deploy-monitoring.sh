@@ -68,5 +68,6 @@ CT
 pct exec 104 -- systemctl enable grafana-server
 pct exec 104 -- systemctl restart grafana-server
 pct exec 104 -- systemctl is-active prometheus grafana-server
+pct exec 104 -- curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:9090/-/ready
 pct exec 104 -- curl -fsS --retry 5 --retry-connrefused "http://$COLLECTOR_IP:9105/metrics"
 pct exec 104 -- curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:3000/api/health

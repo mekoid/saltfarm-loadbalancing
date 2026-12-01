@@ -1,117 +1,108 @@
 ---
-- name: Deploy Salt Farm Monitoring to existing Proxmox LXC containers
+- name: Deploy Salt Farm Monitoring on Proxmox
   hosts: proxmox
   gather_facts: false
-  become: false
+  serial: 1
   vars:
     source_root: "{{ playbook_dir }}/.."
-    remote_archive: /tmp/saltfarm-ansible-deploy.tar.gz
     deploy_application: true
     deploy_monitoring: true
   tasks:
-    - name: Validate deployment choices
+    - name: Validate deployment inputs
       ansible.builtin.assert:
         that:
-          - saltfarm_capacity in ['homogeneous', 'heterogeneous']
-          - saltfarm_algorithm in ['rr', 'wrr', 'lc']
-          - collector_ip is defined
-          - collector_ip is match('^[0-9.]+$')
-        fail_msg: Set valid capacity/algorithm and collector_ip in inventory.
+          - project_dir is defined and project_dir is match('^/[^/].*')
+          - saltfarm_capacity | default('') in ['homogeneous', 'heterogeneous']
+          - saltfarm_algorithm | default('') in ['rr', 'wrr', 'lc']
+          - not (deploy_monitoring | bool) or (collector_ip | default('') | string is match('^[0-9.]+$'))
+        fail_msg: Set project_dir, capacity, algorithm, and the collector IPv4 address in inventory.
 
-    - name: Confirm existing Proxmox network inventory
+    - name: Check host prerequisites and running containers
       ansible.builtin.shell:
         cmd: |
+          set -euo pipefail
+          test -r /etc/saltfarm/network.env || {
+              echo 'Missing /etc/saltfarm/network.env' >&2
+              exit 1
+          }
           source /etc/saltfarm/network.env
           for id in 100 101 102 103 104; do
-            var="IP${id}"
-            test -n "${!var:-}" || exit 1
-            pct status "$id" | grep -q running || exit 1
+              var="IP${id}"
+              test -n "${!var:-}" || { echo "Missing $var in network.env" >&2; exit 1; }
+              status=$(pct status "$id")
+              [[ "$status" == 'status: running' ]] || {
+                  echo "CT $id is not running ($status)" >&2
+                  exit 1
+              }
           done
         executable: /bin/bash
+      check_mode: false
       changed_when: false
 
-    - name: Remove stale controller archive
-      ansible.builtin.file:
-        path: /tmp/saltfarm-ansible-deploy.tar.gz
-        state: absent
-      delegate_to: localhost
-      become: false
-
-    - name: Archive deployment source on controller
+    - name: Validate the collector address on the Proxmox host
       ansible.builtin.command:
         argv:
-          - tar
-          - --exclude=__pycache__
-          - -czf
-          - /tmp/saltfarm-ansible-deploy.tar.gz
-          - -C
-          - "{{ source_root }}"
-          - app
-          - infrastructure
-          - monitoring
-          - scripts
-      delegate_to: localhost
-      become: false
-      changed_when: true
+          - /usr/bin/python3
+          - -c
+          - "import ipaddress, sys; ipaddress.IPv4Address(sys.argv[1])"
+          - "{{ collector_ip }}"
+      when: deploy_monitoring | bool
+      check_mode: false
+      changed_when: false
 
-    - name: Ensure project directory exists on Proxmox
+    - name: Ensure the project directory exists on Proxmox
       ansible.builtin.file:
         path: "{{ project_dir }}"
         state: directory
         mode: "0755"
+      register: project_directory
 
-    - name: Copy source archive to Proxmox
+    - name: Synchronize deployment files
       ansible.builtin.copy:
-        src: /tmp/saltfarm-ansible-deploy.tar.gz
-        dest: "{{ remote_archive }}"
-        mode: "0644"
+        src: "{{ source_root }}/{{ item }}"
+        dest: "{{ project_dir }}/"
+        mode: preserve
+      loop:
+        - app
+        - infrastructure
+        - monitoring
+        - scripts
+      when: not ansible_check_mode or not project_directory.changed
 
-    - name: Extract source into project directory
-      ansible.builtin.unarchive:
-        src: "{{ remote_archive }}"
-        dest: "{{ project_dir }}"
-        remote_src: true
-
-    - name: Deploy FastAPI backends and Nginx load balancer
+    - name: Install the application and Nginx
       ansible.builtin.command:
-        argv: ["{{ project_dir }}/scripts/deploy.sh"]
-      when: deploy_application | bool
+        argv: ["{{ project_dir }}/scripts/deploy.sh", "--install-only"]
+      register: application_result
+      changed_when: "'SALT_FARM_CHANGED' in application_result.stdout_lines"
+      when:
+        - deploy_application | bool
+        - not ansible_check_mode
 
-    - name: Deploy Prometheus and Grafana monitoring
+    - name: Configure and verify the requested CPU quota
+      ansible.builtin.command:
+        argv: ["{{ project_dir }}/scripts/switch-capacity.sh", "{{ saltfarm_capacity }}"]
+      register: capacity_result
+      changed_when: "'SALT_FARM_CHANGED' in capacity_result.stdout_lines"
+      when: not ansible_check_mode
+
+    - name: Configure the requested Nginx algorithm
+      ansible.builtin.command:
+        argv: ["{{ project_dir }}/scripts/switch-algorithm.sh", "{{ saltfarm_algorithm }}"]
+      register: algorithm_result
+      changed_when: "'SALT_FARM_CHANGED' in algorithm_result.stdout_lines"
+      when: not ansible_check_mode
+
+    - name: Verify backend HTTP endpoints and the active algorithm
+      ansible.builtin.command:
+        argv: ["{{ project_dir }}/scripts/health-check.sh", "{{ saltfarm_algorithm }}"]
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: Install and verify Prometheus and Grafana
       ansible.builtin.command:
         argv: ["{{ project_dir }}/scripts/deploy-monitoring.sh"]
       environment:
         COLLECTOR_IP: "{{ collector_ip }}"
-      when: deploy_monitoring | bool
-
-    - name: Apply selected backend CPU capacity
-      ansible.builtin.command:
-        argv:
-          - "{{ project_dir }}/scripts/switch-capacity.sh"
-          - "{{ saltfarm_capacity }}"
-
-    - name: Apply selected Nginx load balancing algorithm
-      ansible.builtin.command:
-        argv:
-          - "{{ project_dir }}/scripts/switch-algorithm.sh"
-          - "{{ saltfarm_algorithm }}"
-
-    - name: Run health check for deployed topology
-      ansible.builtin.command:
-        argv:
-          - "{{ project_dir }}/scripts/health-check.sh"
-          - "{{ saltfarm_algorithm }}"
-      changed_when: false
-
-    - name: Remove temporary archive
-      ansible.builtin.file:
-        path: "{{ remote_archive }}"
-        state: absent
-      when: cleanup_archive | default(true) | bool
-
-    - name: Remove controller archive
-      ansible.builtin.file:
-        path: /tmp/saltfarm-ansible-deploy.tar.gz
-        state: absent
-      delegate_to: localhost
-      become: false
+      when:
+        - deploy_monitoring | bool
+        - not ansible_check_mode

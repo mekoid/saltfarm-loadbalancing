@@ -7,10 +7,18 @@ case ${1:-} in
 esac
 exec 9>/run/lock/saltfarm-capacity
 flock 9
-rm -f /run/saltfarm-capacity
+changed=false
 for i in "${!quotas[@]}"; do
     id=$((101+i))
-    pct set "$id" -cores 2 -cpulimit "${quotas[i]}"
+    config=$(pct config "$id")
+    if ! awk -v want="${quotas[i]}" '
+        $1 == "cores:" { cores=$2 }
+        $1 == "cpulimit:" { limit=$2 }
+        END { exit !(cores==2 && limit==want) }
+    ' <<< "$config"; then
+        pct set "$id" -cores 2 -cpulimit "${quotas[i]}"
+        changed=true
+    fi
     pct config "$id" | awk '/^(cores|cpulimit):/'
     # In an unprivileged LXC the namespace root can report "max". The
     # effective Proxmox quota is on the parent cgroup visible on the host.
@@ -18,6 +26,11 @@ for i in "${!quotas[@]}"; do
     awk -v q="$quota" -v p="$period" -v want="${quotas[i]}" 'BEGIN {exit !(p>0 && q/p==want)}'
     printf 'CT %s cpu.max %s %s\n' "$id" "$quota" "$period"
 done
-install -d -m 700 /etc/saltfarm
-printf '%s\n' "$1" >/etc/saltfarm/capacity
-printf '%s\n' "$1" >/run/saltfarm-capacity
+if [[ ! -d /etc/saltfarm ]]; then install -d -m 700 /etc/saltfarm; fi
+for state in /etc/saltfarm/capacity /run/saltfarm-capacity; do
+    if [[ ! -f $state ]] || [[ $(<"$state") != "$1" ]]; then
+        printf '%s\n' "$1" >"$state"
+        changed=true
+    fi
+done
+if $changed; then echo SALT_FARM_CHANGED; fi
