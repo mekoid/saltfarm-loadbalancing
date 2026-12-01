@@ -33,7 +33,7 @@ Example low-level check through the configured load balancer:
 python3 scripts/stresstest.py low --duration 20s
 ```
 
-Add `--workload variable` for the 50/30/20 light/medium/heavy mix or `--baseline 200` to change the capacity baseline. See [methodology](docs/methodology.md) and `python3 scripts/stresstest.py --help` for options. Generated measurements belong in `results/` and are excluded from Git by default; publish only reviewed, anonymized summaries.
+The calibrated default baseline is 400 req/s: low/medium/high offer 80/200/360 req/s. Add `--workload variable` for the 50/30/20 light/medium/heavy mix or `--baseline N` to set another baseline. See [methodology](docs/methodology.md) and `python3 scripts/stresstest.py --help` for options. Generated measurements belong in `results/` and are excluded from Git by default; publish only reviewed, anonymized summaries.
 
 ## Private local DNS (optional)
 
