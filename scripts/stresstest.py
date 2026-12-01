@@ -129,19 +129,25 @@ def main() -> int:
         RATE=str(rate),
         DURATION=duration,
         VUS=str(preallocated_vus),
-        MAX_VUS=max_vus,
+        MAX_VUS=str(max_vus),
     )
     log_path = output / "k6.log"
     with log_path.open("w") as log:
-        process = subprocess.Popen(
-            command,
-            cwd=ROOT,
-            env=run_env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            bufsize=1,
-        )
+        try:
+            process = subprocess.Popen(
+                command,
+                cwd=ROOT,
+                env=run_env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+            )
+        except (OSError, TypeError, ValueError) as error:
+            message = f"Could not start k6: {error}"
+            print(message, file=sys.stderr)
+            log.write(message + "\n")
+            return 127
         assert process.stdout is not None
         for line in process.stdout:
             print(line, end="")
