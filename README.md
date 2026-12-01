@@ -34,10 +34,10 @@ The configuration checked on **December 2, 2026** had the heterogeneous capacity
 ### Request and monitoring flow
 
 <p align="center">
-  <img src="docs/request-flow.svg" alt="Request flow from clients through local DNS and Nginx to the FastAPI backends, with metrics collected by Prometheus and displayed in Grafana" width="100%">
+  <a href="docs/request-monitoring-flowchart.svg">
+    <img src="docs/request-monitoring-flowchart.svg" alt="Flowchart from DNS lookup to the HTTP response, with branches for RR, WRR, and Least Connections and a separate monitoring path" width="100%">
+  </a>
 </p>
-
-The flow diagram is an SVG so it renders consistently on GitHub and in cloned repositories.
 
 **Component map · source code**
 
