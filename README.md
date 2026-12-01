@@ -2,7 +2,71 @@
 
 Research project comparing Round Robin (RR), Weighted Round Robin (WRR), and Least Connections (LC) across three FastAPI backends with homogeneous and heterogeneous CPU quotas.
 
-## Architecture
+## Field Monitoring & System Architecture
+
+<p align="center">
+  <img src="docs/field-monitoring.svg" alt="Ilustrasi animasi kondisi tambak garam dengan telemetry sensor simulasi" width="100%">
+</p>
+
+Ilustrasi lapangan di atas adalah visualisasi data simulasi penelitian. Tidak ada sensor IoT fisik yang terpasang; setiap backend menghasilkan dataset deterministik yang sama.
+
+```mermaid
+flowchart LR
+  classDef client fill:#eaf0f2,stroke:#536b76,color:#20323a,stroke-width:2px
+  classDef dns fill:#d9f2ee,stroke:#08776d,color:#075950,stroke-width:2px
+  classDef ingress fill:#fff1d6,stroke:#c47a18,color:#70420b,stroke-width:2px
+  classDef backend1 fill:#e1f0ff,stroke:#3b82b4,color:#173c59,stroke-width:2px
+  classDef backend2 fill:#eee8ff,stroke:#7963b7,color:#382c63,stroke-width:2px
+  classDef backend3 fill:#e5f4e7,stroke:#448b58,color:#244c30,stroke-width:2px
+  classDef observe fill:#fce8e5,stroke:#c45e50,color:#642e28,stroke-width:2px
+  classDef host fill:#f0eafb,stroke:#8660aa,color:#442c5c,stroke-width:2px
+
+  subgraph CLIENTS[Client & Load Generator]
+    Browser[Browser<br/>tambakgaram.tripens]
+    K6[k6<br/>constant arrival rate]
+  end
+
+  DNS[Dnsmasq<br/>Private zone .tripens]
+
+  subgraph PROXMOX[Proxmox VE · private bridge vmbr1]
+    LB[CT 100 · Nginx<br/>RR · WRR · Least Connections<br/>Grafana reverse proxy]
+
+    subgraph POOL[Homogeneous application and deterministic dataset]
+      B1[CT 101 · Backend 01<br/>FastAPI · 2 workers · 512 MB · 2 GB<br/>2 vCPU · CPU 1 / 0.5 · WRR 1]
+      B2[CT 102 · Backend 02<br/>FastAPI · 2 workers · 512 MB · 2 GB<br/>2 vCPU · CPU 1 / 1 · WRR 2]
+      B3[CT 103 · Backend 03<br/>FastAPI · 2 workers · 512 MB · 2 GB<br/>2 vCPU · CPU 1 / 1.5 · WRR 3]
+    end
+
+    MON[CT 104 · Prometheus + Grafana<br/>Metrics · dashboards · retention]
+    CG[Proxmox host cgroup collector<br/>CPU quota · throttling · memory]
+  end
+
+  Browser -. DNS lookup .-> DNS
+  K6 -. DNS lookup .-> DNS
+  Browser -->|HTTP dashboard| LB
+  K6 -->|HTTP load| LB
+  LB -->|balanced requests| B1
+  LB -->|balanced requests| B2
+  LB -->|balanced requests| B3
+  LB -->|Grafana proxy| MON
+  MON -. scrape /metrics .-> B1
+  MON -. scrape /metrics .-> B2
+  MON -. scrape /metrics .-> B3
+  MON -. host resource metrics .-> CG
+
+  class Browser,K6 client
+  class DNS dns
+  class LB ingress
+  class B1 backend1
+  class B2 backend2
+  class B3 backend3
+  class MON observe
+  class CG host
+```
+
+Backend profiles in the schema are shown as **homogeneous CPU limit / heterogeneous CPU limit**. RAM, disk, application, dataset, and worker count stay fixed; only the CPU quota changes between capacity scenarios. Weighted Round Robin uses weights **1:2:3** for the heterogeneous scenario and **1:1:1** for the homogeneous scenario.
+
+**Component map · click to open source**
 
 ```mermaid
 flowchart LR
