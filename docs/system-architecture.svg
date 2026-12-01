@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 710" role="img" aria-labelledby="diagram-title diagram-desc">
-        <title id="diagram-title">Arsitektur interaktif Salt Farm Monitoring System</title>
-        <desc id="diagram-desc">Dashboard tambak dan generator k6 mengirim request lewat DNS ke Nginx, yang memilih salah satu dari tiga backend. Prometheus mengambil metrik aplikasi dan collector membaca cgroup Proxmox.</desc>
+        <title id="diagram-title">Interactive Salt Farm Monitoring System architecture</title>
+        <desc id="diagram-desc">The farm dashboard and k6 generator send requests through DNS to Nginx, which selects one of three backends. Prometheus scrapes application metrics, while the collector reads Proxmox cgroups.</desc>
         <defs>
           <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#38829b"/></marker>
           <marker id="arrow-amber" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#cf882a"/></marker>
@@ -17,8 +17,8 @@
           .moving-dot{fill:#f5b747;filter:drop-shadow(0 0 3px #f5b747)}@keyframes wave{to{transform:translateX(9px);opacity:.35}}@keyframes pulse{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.8);opacity:0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
         </style>
         <rect width="1600" height="710" fill="#fbfcfc"/>
-        <text x="34" y="42" class="host-title">ALUR REQUEST &amp; DATA</text>
-        <text x="34" y="66" class="label">Ilustrasi tambak adalah tampilan aplikasi dari dataset simulasi.</text>
+        <text x="34" y="42" class="host-title">REQUEST &amp; DATA FLOW</text>
+        <text x="34" y="66" class="label">The salt pond scene is an application view backed by simulated data.</text>
 
         <rect class="host-boundary" x="328" y="94" width="1238" height="530" rx="20"/>
         <text x="352" y="121" class="host-title">PROXMOX VE · PRIVATE NETWORK vmbr1</text>
@@ -48,16 +48,16 @@
         <circle r="5" class="moving-dot delay-2"><animateMotion dur="3.1s" begin="1.6s" repeatCount="indefinite"><mpath href="#path-lb-b2"/></animateMotion></circle>
 
         <!-- Client experience: dashboard illustrates the simulated field data -->
-        <g class="interactive-node" data-node="dashboard" role="button" tabindex="0" aria-label="Dashboard monitoring tambak">
+        <g class="interactive-node" data-node="dashboard" role="button" tabindex="0" aria-label="Salt farm monitoring dashboard">
           <rect class="client-panel panel" x="30" y="112" width="270" height="485" rx="16"/>
-          <text x="52" y="144" class="host-title">TAMPILAN PENGGUNA</text>
+          <text x="52" y="144" class="host-title">USER VIEW</text>
           <rect class="panel" x="50" y="165" width="230" height="83" rx="11"/>
           <circle cx="77" cy="204" r="15" fill="#d9f2ee"/><path d="m68 207 8-9 4 2 5 7m-17 4q9-5 18 0" fill="none" stroke="#08776d" stroke-width="2" stroke-linecap="round"/>
           <text x="104" y="197" class="node-title">Browser</text><text x="104" y="217" class="label">tambakgaram.tripens</text>
           <rect class="panel" x="50" y="261" width="230" height="65" rx="11"/>
           <rect x="68" y="279" width="28" height="28" rx="6" fill="#e6effa"/><path d="M76 286h12m-12 6h12m-12 6h8" stroke="#477da4" stroke-width="2" stroke-linecap="round"/>
           <text x="108" y="290" class="node-title">k6 load generator</text><text x="108" y="309" class="label">constant arrival rate</text>
-          <text x="52" y="354" class="label">RINGKASAN KONDISI LAPANGAN</text>
+          <text x="52" y="354" class="label">FIELD CONDITIONS OVERVIEW</text>
           <rect x="50" y="366" width="230" height="145" rx="11" fill="#e8f2ed" stroke="#dce6e5"/>
           <circle cx="239" cy="390" r="13" class="scene-sun"/>
           <path d="M50 429q49-28 92-2t87-1q29-17 51-7v92H50Z" fill="#8ba98a"/>
@@ -67,15 +67,15 @@
           <path d="M188 422v55m-5-54h10" stroke="#25504b" stroke-width="3" stroke-linecap="round"/>
           <circle cx="188" cy="421" r="8" fill="#08776d"/><circle cx="188" cy="421" r="14" class="sensor-pulse"/>
           <rect x="50" y="527" width="230" height="48" rx="9" fill="#f4f8f6"/>
-          <text x="64" y="548" class="node-title">Sensor simulasi</text><text x="64" y="565" class="small">Suhu · salinitas · kelembapan · air</text>
+          <text x="64" y="548" class="node-title">Simulated sensors</text><text x="64" y="565" class="small">Temperature · salinity · humidity · water level</text>
         </g>
 
         <!-- DNS and load balancer -->
         <g class="interactive-node" data-node="dns" role="button" tabindex="0" aria-label="Dnsmasq private zone tripens">
           <rect class="panel" x="353" y="221" width="172" height="116" rx="13"/>
           <circle cx="379" cy="250" r="12" fill="#d9f2ee"/><path d="M373 250h12m-6-6v12" stroke="#08776d" stroke-width="1.7"/>
-          <text x="400" y="254" class="node-title">Dnsmasq</text><text x="372" y="284" class="label">Zona lokal .tripens</text>
-          <text x="372" y="304" class="small">Resolusi DNS privat</text><text x="372" y="321" class="small">Upstream DNS untuk internet</text>
+          <text x="400" y="254" class="node-title">Dnsmasq</text><text x="372" y="284" class="label">Local .tripens zone</text>
+          <text x="372" y="304" class="small">Private DNS resolution</text><text x="372" y="321" class="small">Upstream DNS for internet access</text>
         </g>
         <g class="interactive-node" data-node="lb" role="button" tabindex="0" aria-label="Nginx load balancer container 100">
           <rect class="lb-card panel" x="580" y="218" width="224" height="128" rx="14"/>
@@ -83,7 +83,7 @@
           <path d="M609 246h22m-22 8h22m-22 8h14" stroke="#b7771f" stroke-width="2" stroke-linecap="round"/>
           <text x="650" y="251" class="node-title">Nginx · CT 100</text><text x="600" y="294" class="label">Load balancer + reverse proxy</text>
           <rect x="600" y="308" width="182" height="23" rx="11" fill="#fff0d5"/>
-          <text id="algo-badge" x="691" y="324" text-anchor="middle" class="chip-text">WRR · heterogen</text>
+          <text id="algo-badge" x="691" y="324" text-anchor="middle" class="chip-text">WRR · heterogeneous</text>
         </g>
 
         <!-- Identical backend pool; capacity and weights update from toolbar -->
@@ -93,48 +93,48 @@
           <rect class="backend panel" x="865" y="177" width="335" height="76" rx="11"/>
           <circle cx="891" cy="205" r="9" fill="#71a8c4"/><text x="910" y="202" class="node-title">Backend 01 · CT 101</text>
           <text x="883" y="224" class="small">FastAPI · 2 workers · 2 vCPU · 512 MB · 2 GB</text>
-          <text x="883" y="242" class="quota">CPU <tspan id="quota-b1">0,5 vCPU</tspan></text>
-          <rect x="1089" y="189" width="91" height="23" rx="11" class="chip"/><text x="1134" y="205" text-anchor="middle" class="chip-text">Bobot <tspan id="weight-b1">1</tspan></text>
+          <text x="883" y="242" class="quota">CPU <tspan id="quota-b1">0.5 vCPU</tspan></text>
+          <rect x="1089" y="189" width="91" height="23" rx="11" class="chip"/><text x="1134" y="205" text-anchor="middle" class="chip-text">Weight <tspan id="weight-b1">1</tspan></text>
         </g>
         <g class="interactive-node" data-node="backend2" role="button" tabindex="0" aria-label="Backend 02, CT 102">
           <rect class="backend panel" x="865" y="258" width="335" height="76" rx="11"/>
           <circle cx="891" cy="286" r="9" fill="#9582c2"/><text x="910" y="283" class="node-title">Backend 02 · CT 102</text>
           <text x="883" y="305" class="small">FastAPI · 2 workers · 2 vCPU · 512 MB · 2 GB</text>
           <text x="883" y="323" class="quota">CPU <tspan id="quota-b2">1 vCPU</tspan></text>
-          <rect x="1089" y="270" width="91" height="23" rx="11" class="chip"/><text x="1134" y="286" text-anchor="middle" class="chip-text">Bobot <tspan id="weight-b2">2</tspan></text>
+          <rect x="1089" y="270" width="91" height="23" rx="11" class="chip"/><text x="1134" y="286" text-anchor="middle" class="chip-text">Weight <tspan id="weight-b2">2</tspan></text>
         </g>
         <g class="interactive-node" data-node="backend3" role="button" tabindex="0" aria-label="Backend 03, CT 103">
           <rect class="backend panel" x="865" y="339" width="335" height="76" rx="11"/>
           <circle cx="891" cy="367" r="9" fill="#71a67b"/><text x="910" y="364" class="node-title">Backend 03 · CT 103</text>
           <text x="883" y="386" class="small">FastAPI · 2 workers · 2 vCPU · 512 MB · 2 GB</text>
-          <text x="883" y="404" class="quota">CPU <tspan id="quota-b3">1,5 vCPU</tspan></text>
-          <rect x="1089" y="351" width="91" height="23" rx="11" class="chip"/><text x="1134" y="367" text-anchor="middle" class="chip-text">Bobot <tspan id="weight-b3">3</tspan></text>
+          <text x="883" y="404" class="quota">CPU <tspan id="quota-b3">1.5 vCPU</tspan></text>
+          <rect x="1089" y="351" width="91" height="23" rx="11" class="chip"/><text x="1134" y="367" text-anchor="middle" class="chip-text">Weight <tspan id="weight-b3">3</tspan></text>
         </g>
-        <text x="873" y="451" class="small">Dataset deterministik identik · seed sama pada semua backend</text>
-        <text x="873" y="471" class="small">Kapasitas total CPU dijaga setara di kedua skenario</text>
+        <text x="873" y="451" class="small">Identical deterministic dataset · same seed on all backends</text>
+        <text x="873" y="471" class="small">Total CPU capacity is equal in both scenarios</text>
 
         <!-- Monitoring and host-level container metrics -->
-        <g class="interactive-node" data-node="monitoring" role="button" tabindex="0" aria-label="Prometheus dan Grafana monitoring">
+        <g class="interactive-node" data-node="monitoring" role="button" tabindex="0" aria-label="Prometheus and Grafana monitoring">
           <rect class="monitor-card panel" x="1290" y="220" width="245" height="177" rx="14"/>
           <circle cx="1318" cy="249" r="11" fill="#e3dcf2"/><path d="M1318 241v9l7 4" fill="none" stroke="#7963a8" stroke-width="2" stroke-linecap="round"/>
           <text x="1340" y="253" class="node-title">Monitoring · CT 104</text>
-          <text x="1310" y="284" class="label">Prometheus scrape /metrics</text>
+          <text x="1310" y="284" class="label">Prometheus scrapes /metrics</text>
           <text x="1310" y="305" class="label">Grafana dashboards</text>
-          <text x="1310" y="326" class="small">RPS · latency · error · backend</text>
+          <text x="1310" y="326" class="small">RPS · latency · errors · backends</text>
           <text x="1310" y="345" class="small">CPU · throttling · memory</text>
           <rect x="1310" y="359" width="204" height="23" rx="11" fill="#e9e3f4"/><text x="1412" y="375" text-anchor="middle" class="chip-text" fill="#5a4985">Prometheus + Grafana</text>
         </g>
-        <g class="interactive-node" data-node="cgroup" role="button" tabindex="0" aria-label="Collector cgroup pada host Proxmox">
+        <g class="interactive-node" data-node="cgroup" role="button" tabindex="0" aria-label="Proxmox host cgroup collector">
           <rect class="collector-card panel" x="1290" y="446" width="245" height="91" rx="13"/>
           <text x="1310" y="473" class="node-title">Host cgroup collector</text>
-          <text x="1310" y="494" class="small">CT 100–104 CPU quota &amp; throttle</text>
-          <text x="1310" y="513" class="small">Metrik container dari host Proxmox</text>
+          <text x="1310" y="494" class="small">CT 100–104 CPU quota &amp; throttling</text>
+          <text x="1310" y="513" class="small">Container metrics from Proxmox host</text>
         </g>
 
         <g transform="translate(352 574)">
           <circle cx="5" cy="5" r="4" fill="#38829b"/><text x="16" y="9" class="small">HTTP request / response</text>
-          <circle cx="171" cy="5" r="4" fill="#cf882a"/><text x="182" y="9" class="small">Pemilihan backend oleh algoritma aktif</text>
-          <circle cx="449" cy="5" r="4" fill="#7d6baa"/><text x="460" y="9" class="small">Metrik observability</text>
+          <circle cx="171" cy="5" r="4" fill="#cf882a"/><text x="182" y="9" class="small">Backend selection by active algorithm</text>
+          <circle cx="449" cy="5" r="4" fill="#7d6baa"/><text x="460" y="9" class="small">Observability metrics</text>
         </g>
-        <text x="352" y="602" class="small">Garis animasi memperlihatkan alur request konseptual, bukan hasil benchmark langsung.</text>
+        <text x="352" y="602" class="small">Animated paths illustrate the conceptual request flow; they are not live benchmark results.</text>
       </svg>
