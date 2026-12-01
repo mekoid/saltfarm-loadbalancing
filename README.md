@@ -10,6 +10,8 @@ Project for evaluating Round Robin (RR), Weighted Round Robin (WRR), and Least C
 - k6 workloads and scripts to run and analyze reproducible experiments.
 - Bash deployment and capacity controls, plus an Ansible orchestration playbook for existing Proxmox LXC containers.
 
+See the [architecture diagram](docs/architecture.md) for network paths, services, and monitoring flows.
+
 ## Local development
 
 ```bash
