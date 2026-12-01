@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Salt Farm
+    type: file
+    options:
+      path: /var/lib/grafana/saltfarm-dashboards

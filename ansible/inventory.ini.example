@@ -1,0 +1,9 @@
+[proxmox]
+pve ansible_host=192.0.2.10 ansible_user=root ansible_python_interpreter=/usr/bin/python3
+
+[proxmox:vars]
+# Use SSH agent or pass --private-key. Never put an SSH password in this file.
+collector_ip=192.0.2.10
+project_dir=/opt/saltfarm-loadbalancing
+saltfarm_capacity=homogeneous
+saltfarm_algorithm=rr

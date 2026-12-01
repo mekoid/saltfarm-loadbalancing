@@ -38,4 +38,3 @@ See [methodology](docs/methodology.md) for the experimental matrix and [stress s
 ## Private local DNS (optional)
 
 The deployment can expose `tambakgaram.tripens`, `monitoring.tripens`, and `proxmox.tripens` through a local Dnsmasq service. These names resolve only for clients configured to use the project's DNS server. See [DNS setup](docs/dns.md). Client resolver configuration requires explicit interface, profile, and DNS address environment variables.
-# saltfarm-loadbalancing

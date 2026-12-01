@@ -1,0 +1,16 @@
+[Unit]
+Description=Salt Farm Monitoring backend
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/saltfarm
+RuntimeDirectory=saltfarm
+Environment=PROMETHEUS_MULTIPROC_DIR=/run/saltfarm
+EnvironmentFile=-/etc/default/saltfarm
+ExecStartPre=/usr/bin/find /run/saltfarm -maxdepth 1 -name '*.db' -delete
+ExecStart=/usr/bin/python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --no-access-log
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

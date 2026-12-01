@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+scrape_configs:
+  - job_name: salt-backends
+    static_configs:
+      - targets: ['@IP101@:8000']
+        labels: {ctid: '101'}
+      - targets: ['@IP102@:8000']
+        labels: {ctid: '102'}
+      - targets: ['@IP103@:8000']
+        labels: {ctid: '103'}
+  - job_name: salt-proxmox
+    scrape_interval: 10s
+    scrape_timeout: 9s
+    static_configs:
+      - targets: ['@COLLECTOR_IP@:9105']
