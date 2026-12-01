@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f7">
+  <title>Arsitektur Interaktif · Salt Farm Monitoring</title>
+  <style>
+    :root{font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#203338;background:#f4f7f7;--green:#08776d;--green-dark:#075950;--ink:#203338;--muted:#627377;--border:#dce6e5;--blue:#3680a0;--amber:#cf882a;--paper:#fff}
+    *{box-sizing:border-box}body{margin:0}.shell{max-width:1600px;margin:auto;padding:30px clamp(14px,3vw,42px) 40px}.masthead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:22px}.eyebrow{margin:0 0 5px;color:var(--green);font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.masthead h1{margin:0;font-size:clamp(25px,3vw,38px);line-height:1.12;letter-spacing:-.04em}.intro{max-width:720px;margin:10px 0 0;color:var(--muted)}.back-link{color:var(--green-dark);font-weight:650;text-decoration:none}.back-link:hover{text-decoration:underline}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:20px 0 12px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--paper)}.control-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.control-label{margin-right:3px;color:var(--muted);font-size:12px;font-weight:650}.toggle{min-height:36px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;color:#3d5256;font:inherit;font-size:12px;cursor:pointer}.toggle:hover{border-color:#9bbcb6}.toggle[aria-pressed=true]{border-color:var(--green);background:var(--green);color:#fff}.policy{flex:1 1 100%;margin:0;color:var(--muted);font-size:12px}.diagram-frame{overflow:auto;border:1px solid var(--border);border-radius:16px;background:#fff;box-shadow:0 10px 34px #284d4810}.diagram-frame svg{display:block;width:100%;min-width:1000px;height:auto}.diagram-frame svg text{font-family:Inter,ui-sans-serif,system-ui,sans-serif}.diagram-frame .host-boundary{fill:#f8fbfa;stroke:#b9d5ce;stroke-width:2;stroke-dasharray:7 6}.diagram-frame .panel{fill:#fff;stroke:#dce6e5;stroke-width:1.4}.diagram-frame .client-panel{fill:#eff5f4;stroke:#cddcda}.diagram-frame .backend{fill:#fff;stroke:#cbdeda;stroke-width:1.5;transition:stroke .2s,filter .2s}.diagram-frame .backend:nth-of-type(1){stroke:#6e9fc0}.diagram-frame .backend:nth-of-type(2){stroke:#8a79b5}.diagram-frame .backend:nth-of-type(3){stroke:#6a9d74}.diagram-frame .lb-card{fill:#fff7e8;stroke:#d6a04c;stroke-width:2}.diagram-frame .monitor-card{fill:#f2effa;stroke:#aa96cb;stroke-width:1.5}.diagram-frame .collector-card{fill:#edf5f0;stroke:#86ad91;stroke-width:1.5}.diagram-frame .title{fill:#233b40;font-size:15px;font-weight:750}.diagram-frame .label{fill:#5d7175;font-size:11px}.diagram-frame .small{fill:#758589;font-size:10px}.diagram-frame .host-title{fill:#47615d;font-size:11px;font-weight:750;letter-spacing:.11em}.diagram-frame .node-title{fill:#233b40;font-size:13px;font-weight:750}.diagram-frame .chip{fill:#e3f2ee}.diagram-frame .chip-text{fill:#176c61;font-size:10px;font-weight:700}.diagram-frame .quota{fill:#075950;font-size:12px;font-weight:750}.diagram-frame .flow{fill:none;stroke:#38829b;stroke-width:2.4;marker-end:url(#arrow-blue)}.diagram-frame .flow-balanced{fill:none;stroke:#cf882a;stroke-width:2.2;marker-end:url(#arrow-amber);transition:stroke-width .2s,opacity .2s}.diagram-frame .metric-flow{fill:none;stroke:#7d6baa;stroke-width:1.8;stroke-dasharray:5 5;marker-end:url(#arrow-purple)}.diagram-frame .return-flow{fill:none;stroke:#38829b;stroke-width:1.7;stroke-dasharray:4 5;marker-end:url(#arrow-blue)}.diagram-frame .flow-label{fill:#50686d;font-size:10px;font-weight:650}.diagram-frame .moving-dot{fill:#f5b747;filter:drop-shadow(0 0 3px #f5b747)}.diagram-frame .pond-water{fill:#a7d6d3;stroke:#6caeaa;stroke-width:1}.diagram-frame .pond-bank{fill:#e6eee4;stroke:#b8cabc;stroke-width:1}.diagram-frame .scene-sun{fill:#efc66b}.diagram-frame .scene-wave{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.75;animation:wave 3s ease-in-out infinite alternate}.diagram-frame .scene-wave.delay{animation-delay:1.3s}.diagram-frame .sensor-pulse{fill:none;stroke:#08776d;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}.diagram-frame .selected{filter:drop-shadow(0 3px 5px #0c575033)}.diagram-frame .selected .panel,.diagram-frame .selected .backend{stroke:#08776d!important;stroke-width:3!important}.interactive-node{cursor:pointer}.interactive-node:focus{outline:none}.interactive-node:focus .panel,.interactive-node:focus .backend,.interactive-node:hover .panel,.interactive-node:hover .backend{stroke:#08776d;stroke-width:2.5}.legend{display:flex;gap:16px;flex-wrap:wrap;padding:13px 4px;color:var(--muted);font-size:11px}.legend span{display:inline-flex;align-items:center;gap:7px}.key{width:9px;height:9px;border-radius:3px;background:var(--green)}.key.user{background:var(--blue)}.key.lb{background:var(--amber)}.key.metrics{background:#8c75b6}.details{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-top:12px;padding:16px 18px;border:1px solid var(--border);border-radius:12px;background:#fff}.details h2{margin:0 0 4px;font-size:14px}.details p{margin:0;color:var(--muted);font-size:12px}.details .experiment-note{max-width:440px;color:#6c7e80;text-align:right}.footnote{margin:13px 2px 0;color:#748487;font-size:11px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @keyframes wave{to{transform:translateX(9px);opacity:.35}}@keyframes pulse{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.8);opacity:0}}
+    @media(max-width:720px){.shell{padding:20px 12px 28px}.toolbar{align-items:flex-start}.control-group{width:100%}.details{grid-template-columns:1fr}.details .experiment-note{text-align:left}.diagram-frame svg{min-width:1000px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div><p class="eyebrow">Cloud Computing · Kelompok 2</p><h1>Dari kondisi tambak ke load balancing</h1><p class="intro">Ikuti satu request dari dashboard tambak garam, melewati Nginx, menuju backend yang dipilih, lalu lihat bagaimana metrik kembali ke sistem monitoring.</p></div>
+      <a class="back-link" href="https://github.com/mekoid/saltfarm-loadbalancing#system-architecture">← README proyek</a>
+    </header>
+
+    <section class="toolbar" aria-label="Kontrol diagram">
+      <div class="control-group" role="group" aria-label="Pilih skenario kapasitas">
+        <span class="control-label">Kapasitas backend</span>
+        <button class="toggle" type="button" data-capacity="homogeneous" aria-pressed="false">Homogen</button>
+        <button class="toggle" type="button" data-capacity="heterogeneous" aria-pressed="true">Heterogen</button>
+      </div>
+      <div class="control-group" role="group" aria-label="Pilih algoritma load balancing">
+        <span class="control-label">Algoritma Nginx</span>
+        <button class="toggle" type="button" data-algorithm="rr" aria-pressed="false">Round Robin</button>
+        <button class="toggle" type="button" data-algorithm="wrr" aria-pressed="true">Weighted RR</button>
+        <button class="toggle" type="button" data-algorithm="lc" aria-pressed="false">Least Connections</button>
+      </div>
+      <p class="policy" id="policy" aria-live="polite"></p>
+    </section>
+
+    <section class="diagram-frame" aria-label="Skema interaktif sistem">
+      <svg id="system-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 710" role="img" aria-labelledby="diagram-title diagram-desc">
+        <title id="diagram-title">Arsitektur interaktif Salt Farm Monitoring System</title>
+        <desc id="diagram-desc">Dashboard tambak dan generator k6 mengirim request lewat DNS ke Nginx, yang memilih salah satu dari tiga backend. Prometheus mengambil metrik aplikasi dan collector membaca cgroup Proxmox.</desc>
+        <defs>
+          <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#38829b"/></marker>
+          <marker id="arrow-amber" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#cf882a"/></marker>
+          <marker id="arrow-purple" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#7d6baa"/></marker>
+          <path id="path-browser" d="M278 211 C315 211 320 244 353 244"/>
+          <path id="path-k6" d="M278 316 C322 316 320 320 353 320"/>
+          <path id="path-dns-lb" d="M525 279H580"/>
+          <path id="path-lb-b1" d="M804 282H834V201H865"/>
+          <path id="path-lb-b2" d="M804 282H865"/>
+          <path id="path-lb-b3" d="M804 282H834V363H865"/>
+        </defs>
+        <style>
+          text{font-family:Inter,ui-sans-serif,system-ui,sans-serif}.host-boundary{fill:#f8fbfa;stroke:#b9d5ce;stroke-width:2;stroke-dasharray:7 6}.panel{fill:#fff;stroke:#dce6e5;stroke-width:1.4}.client-panel{fill:#eff5f4;stroke:#cddcda}.backend{fill:#fff;stroke:#cbdeda;stroke-width:1.5;transition:stroke .2s,filter .2s}.lb-card{fill:#fff7e8;stroke:#d6a04c;stroke-width:2}.monitor-card{fill:#f2effa;stroke:#aa96cb;stroke-width:1.5}.collector-card{fill:#edf5f0;stroke:#86ad91;stroke-width:1.5}.title{fill:#233b40;font-size:15px;font-weight:750}.label{fill:#5d7175;font-size:11px}.small{fill:#758589;font-size:10px}.host-title{fill:#47615d;font-size:11px;font-weight:750;letter-spacing:.11em}.node-title{fill:#233b40;font-size:13px;font-weight:750}.chip{fill:#e3f2ee}.chip-text{fill:#176c61;font-size:10px;font-weight:700}.quota{fill:#075950;font-size:12px;font-weight:750}.flow{fill:none;stroke:#38829b;stroke-width:2.4;marker-end:url(#arrow-blue)}.flow-balanced{fill:none;stroke:#cf882a;stroke-width:2.2;marker-end:url(#arrow-amber);transition:stroke-width .2s,opacity .2s}.metric-flow{fill:none;stroke:#7d6baa;stroke-width:1.8;stroke-dasharray:5 5;marker-end:url(#arrow-purple)}.return-flow{fill:none;stroke:#38829b;stroke-width:1.7;stroke-dasharray:4 5;marker-end:url(#arrow-blue)}.flow-label{fill:#50686d;font-size:10px;font-weight:650}.moving-dot{fill:#f5b747;filter:drop-shadow(0 0 3px #f5b747)}.pond-water{fill:#a7d6d3;stroke:#6caeaa;stroke-width:1}.pond-bank{fill:#e6eee4;stroke:#b8cabc;stroke-width:1}.scene-sun{fill:#efc66b}.scene-wave{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.75;animation:wave 3s ease-in-out infinite alternate}.sensor-pulse{fill:none;stroke:#08776d;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}.selected .panel,.selected .backend{stroke:#08776d!important;stroke-width:3!important}
+          .moving-dot{fill:#f5b747;filter:drop-shadow(0 0 3px #f5b747)}@keyframes wave{to{transform:translateX(9px);opacity:.35}}@keyframes pulse{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.8);opacity:0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+        </style>
+        <rect width="1600" height="710" fill="#fbfcfc"/>
+        <text x="34" y="42" class="host-title">ALUR REQUEST &amp; DATA</text>
+        <text x="34" y="66" class="label">Ilustrasi tambak adalah tampilan aplikasi dari dataset simulasi.</text>
+
+        <rect class="host-boundary" x="328" y="94" width="1238" height="530" rx="20"/>
+        <text x="352" y="121" class="host-title">PROXMOX VE · PRIVATE NETWORK vmbr1</text>
+
+        <!-- Request and response connections -->
+        <path class="flow" d="M278 211 C315 211 320 244 353 244"/>
+        <path class="flow" d="M278 316 C322 316 320 320 353 320"/>
+        <path class="flow" d="M525 279H580"/>
+        <path class="return-flow" d="M681 218 C650 149 485 144 278 183"/>
+        <text x="428" y="164" class="flow-label">HTML + JSON response</text>
+
+        <path class="flow-balanced route" data-backend="b1" d="M804 282H834V201H865"/>
+        <path class="flow-balanced route" data-backend="b2" d="M804 282H865"/>
+        <path class="flow-balanced route" data-backend="b3" d="M804 282H834V363H865"/>
+        <text id="route-label-1" x="815" y="193" class="flow-label">w1</text>
+        <text id="route-label-2" x="815" y="273" class="flow-label">w2</text>
+        <text id="route-label-3" x="815" y="380" class="flow-label">w3</text>
+        <path class="metric-flow" d="M1188 201H1258V246H1290"/>
+        <path class="metric-flow" d="M1188 282H1290"/>
+        <path class="metric-flow" d="M1188 363H1258V319H1290"/>
+        <path class="metric-flow" d="M1410 397V446"/>
+        <text x="1200" y="185" class="flow-label">/metrics scrape</text>
+        <text x="1419" y="427" class="flow-label">cgroup</text>
+
+        <circle r="5" class="moving-dot"><animateMotion dur="2.7s" repeatCount="indefinite"><mpath href="#path-browser"/></animateMotion></circle>
+        <circle r="5" class="moving-dot delay-1"><animateMotion dur="2.7s" begin=".8s" repeatCount="indefinite"><mpath href="#path-dns-lb"/></animateMotion></circle>
+        <circle r="5" class="moving-dot delay-2"><animateMotion dur="3.1s" begin="1.6s" repeatCount="indefinite"><mpath href="#path-lb-b2"/></animateMotion></circle>
+
+        <!-- Client experience: dashboard illustrates the simulated field data -->
+        <g class="interactive-node" data-node="dashboard" role="button" tabindex="0" aria-label="Dashboard monitoring tambak">
+          <rect class="client-panel panel" x="30" y="112" width="270" height="485" rx="16"/>
+          <text x="52" y="144" class="host-title">TAMPILAN PENGGUNA</text>
+          <rect class="panel" x="50" y="165" width="230" height="83" rx="11"/>
+          <circle cx="77" cy="204" r="15" fill="#d9f2ee"/><path d="m68 207 8-9 4 2 5 7m-17 4q9-5 18 0" fill="none" stroke="#08776d" stroke-width="2" stroke-linecap="round"/>
+          <text x="104" y="197" class="node-title">Browser</text><text x="104" y="217" class="label">tambakgaram.tripens</text>
+          <rect class="panel" x="50" y="261" width="230" height="65" rx="11"/>
+          <rect x="68" y="279" width="28" height="28" rx="6" fill="#e6effa"/><path d="M76 286h12m-12 6h12m-12 6h8" stroke="#477da4" stroke-width="2" stroke-linecap="round"/>
+          <text x="108" y="290" class="node-title">k6 load generator</text><text x="108" y="309" class="label">constant arrival rate</text>
+          <text x="52" y="354" class="label">RINGKASAN KONDISI LAPANGAN</text>
+          <rect x="50" y="366" width="230" height="145" rx="11" fill="#e8f2ed" stroke="#dce6e5"/>
+          <circle cx="239" cy="390" r="13" class="scene-sun"/>
+          <path d="M50 429q49-28 92-2t87-1q29-17 51-7v92H50Z" fill="#8ba98a"/>
+          <path class="pond-bank" d="m56 438 81-19 47 7-79 19Zm101 1 79-20 38 6-78 21Z"/>
+          <path class="pond-water" d="m58 455 81-18 42 7-79 20Zm102 1 76-18 35 7-77 20Z"/>
+          <path class="scene-wave" d="m79 455 26-6m38 2 21-5m27 14 23-5"/>
+          <path d="M188 422v55m-5-54h10" stroke="#25504b" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="188" cy="421" r="8" fill="#08776d"/><circle cx="188" cy="421" r="14" class="sensor-pulse"/>
+          <rect x="50" y="527" width="230" height="48" rx="9" fill="#f4f8f6"/>
+          <text x="64" y="548" class="node-title">Sensor simulasi</text><text x="64" y="565" class="small">Suhu · salinitas · kelembapan · air</text>
+        </g>
+
+        <!-- DNS and load balancer -->
+        <g class="interactive-node" data-node="dns" role="button" tabindex="0" aria-label="Dnsmasq private zone tripens">
+          <rect class="panel" x="353" y="221" width="172" height="116" rx="13"/>
+          <circle cx="379" cy="250" r="12" fill="#d9f2ee"/><path d="M373 250h12m-6-6v12" stroke="#08776d" stroke-width="1.7"/>
+          <text x="400" y="254" class="node-title">Dnsmasq</text><text x="372" y="284" class="label">Zona lokal .tripens</text>
+          <text x="372" y="304" class="small">Resolusi DNS privat</text><text x="372" y="321" class="small">Upstream DNS untuk internet</text>
+        </g>
+        <g class="interactive-node" data-node="lb" role="button" tabindex="0" aria-label="Nginx load balancer container 100">
+          <rect class="lb-card panel" x="580" y="218" width="224" height="128" rx="14"/>
+          <rect x="600" y="238" width="40" height="33" rx="7" fill="#ffebc8"/>
+          <path d="M609 246h22m-22 8h22m-22 8h14" stroke="#b7771f" stroke-width="2" stroke-linecap="round"/>
+          <text x="650" y="251" class="node-title">Nginx · CT 100</text><text x="600" y="294" class="label">Load balancer + reverse proxy</text>
+          <rect x="600" y="308" width="182" height="23" rx="11" fill="#fff0d5"/>
+          <text id="algo-badge" x="691" y="324" text-anchor="middle" class="chip-text">WRR · heterogen</text>
+        </g>
+
+        <!-- Identical backend pool; capacity and weights update from toolbar -->
+        <rect class="panel" x="850" y="137" width="365" height="413" rx="16"/>
+        <text x="873" y="165" class="host-title">BACKEND POOL · FASTAPI</text>
+        <g class="interactive-node" data-node="backend1" role="button" tabindex="0" aria-label="Backend 01, CT 101">
+          <rect class="backend panel" x="865" y="177" width="335" height="76" rx="11"/>
+          <circle cx="891" cy="205" r="9" fill="#71a8c4"/><text x="910" y="202" class="node-title">Backend 01 · CT 101</text>
+          <text x="883" y="224" class="small">FastAPI · 2 workers · 2 vCPU · 512 MB · 2 GB</text>
+          <text x="883" y="242" class="quota">CPU <tspan id="quota-b1">0,5 vCPU</tspan></text>
+          <rect x="1089" y="189" width="91" height="23" rx="11" class="chip"/><text x="1134" y="205" text-anchor="middle" class="chip-text">Bobot <tspan id="weight-b1">1</tspan></text>
+        </g>
+        <g class="interactive-node" data-node="backend2" role="button" tabindex="0" aria-label="Backend 02, CT 102">
+          <rect class="backend panel" x="865" y="258" width="335" height="76" rx="11"/>
+          <circle cx="891" cy="286" r="9" fill="#9582c2"/><text x="910" y="283" class="node-title">Backend 02 · CT 102</text>
+          <text x="883" y="305" class="small">FastAPI · 2 workers · 2 vCPU · 512 MB · 2 GB</text>
+          <text x="883" y="323" class="quota">CPU <tspan id="quota-b2">1 vCPU</tspan></text>
+          <rect x="1089" y="270" width="91" height="23" rx="11" class="chip"/><text x="1134" y="286" text-anchor="middle" class="chip-text">Bobot <tspan id="weight-b2">2</tspan></text>
+        </g>
+        <g class="interactive-node" data-node="backend3" role="button" tabindex="0" aria-label="Backend 03, CT 103">
+          <rect class="backend panel" x="865" y="339" width="335" height="76" rx="11"/>
+          <circle cx="891" cy="367" r="9" fill="#71a67b"/><text x="910" y="364" class="node-title">Backend 03 · CT 103</text>
+          <text x="883" y="386" class="small">FastAPI · 2 workers · 2 vCPU · 512 MB · 2 GB</text>
+          <text x="883" y="404" class="quota">CPU <tspan id="quota-b3">1,5 vCPU</tspan></text>
+          <rect x="1089" y="351" width="91" height="23" rx="11" class="chip"/><text x="1134" y="367" text-anchor="middle" class="chip-text">Bobot <tspan id="weight-b3">3</tspan></text>
+        </g>
+        <text x="873" y="451" class="small">Dataset deterministik identik · seed sama pada semua backend</text>
+        <text x="873" y="471" class="small">Kapasitas total CPU dijaga setara di kedua skenario</text>
+
+        <!-- Monitoring and host-level container metrics -->
+        <g class="interactive-node" data-node="monitoring" role="button" tabindex="0" aria-label="Prometheus dan Grafana monitoring">
+          <rect class="monitor-card panel" x="1290" y="220" width="245" height="177" rx="14"/>
+          <circle cx="1318" cy="249" r="11" fill="#e3dcf2"/><path d="M1318 241v9l7 4" fill="none" stroke="#7963a8" stroke-width="2" stroke-linecap="round"/>
+          <text x="1340" y="253" class="node-title">Monitoring · CT 104</text>
+          <text x="1310" y="284" class="label">Prometheus scrape /metrics</text>
+          <text x="1310" y="305" class="label">Grafana dashboards</text>
+          <text x="1310" y="326" class="small">RPS · latency · error · backend</text>
+          <text x="1310" y="345" class="small">CPU · throttling · memory</text>
+          <rect x="1310" y="359" width="204" height="23" rx="11" fill="#e9e3f4"/><text x="1412" y="375" text-anchor="middle" class="chip-text" fill="#5a4985">Prometheus + Grafana</text>
+        </g>
+        <g class="interactive-node" data-node="cgroup" role="button" tabindex="0" aria-label="Collector cgroup pada host Proxmox">
+          <rect class="collector-card panel" x="1290" y="446" width="245" height="91" rx="13"/>
+          <text x="1310" y="473" class="node-title">Host cgroup collector</text>
+          <text x="1310" y="494" class="small">CT 100–104 CPU quota &amp; throttle</text>
+          <text x="1310" y="513" class="small">Metrik container dari host Proxmox</text>
+        </g>
+
+        <g transform="translate(352 574)">
+          <circle cx="5" cy="5" r="4" fill="#38829b"/><text x="16" y="9" class="small">HTTP request / response</text>
+          <circle cx="171" cy="5" r="4" fill="#cf882a"/><text x="182" y="9" class="small">Pemilihan backend oleh algoritma aktif</text>
+          <circle cx="449" cy="5" r="4" fill="#7d6baa"/><text x="460" y="9" class="small">Metrik observability</text>
+        </g>
+        <text x="352" y="602" class="small">Garis animasi memperlihatkan alur request konseptual, bukan hasil benchmark langsung.</text>
+      </svg>
+    </section>
+
+    <div class="legend" aria-label="Legenda skema">
+      <span><i class="key user"></i>Request aplikasi dan pengujian</span>
+      <span><i class="key lb"></i>Distribusi oleh algoritma Nginx</span>
+      <span><i class="key metrics"></i>Scrape metrik dan observability</span>
+    </div>
+    <section class="details" aria-live="polite">
+      <div><h2 id="detail-title">Pilih komponen diagram</h2><p id="detail-copy">Klik atau fokuskan komponen untuk melihat perannya dalam alur sistem.</p></div>
+      <p class="experiment-note">Ilustrasi kondisi tambak adalah tampilan aplikasi. Nilai sensor berasal dari simulasi deterministik; tidak ada perangkat IoT fisik.</p>
+    </section>
+    <p class="footnote">Profil setiap backend: 2 vCPU terlihat, 2 worker, RAM 512 MB, disk 2 GB. Quota CPU ditampilkan sesuai skenario yang dipilih di atas.</p>
+  </main>
+  <script>
+    const capacityValues = { homogeneous: ['1', '1', '1'], heterogeneous: ['0,5', '1', '1,5'] };
+    const descriptions = {
+      dashboard: ['Dashboard tambak garam', 'Pengguna melihat gambaran suhu udara dan air, kelembapan, salinitas, ketinggian air, grafik historis, serta estimasi produksi dari data simulasi.'],
+      dns: ['Dnsmasq · zona privat', 'Nama .tripens diterjemahkan oleh DNS lokal. Resolver tetap meneruskan kueri domain internet ke upstream DNS.'],
+      lb: ['Nginx · CT 100', 'Nginx menerima request aplikasi dan menerapkan algoritma yang dipilih. Konfigurasi proxy lain dijaga sama di semua algoritma.'],
+      backend1: ['Backend 01 · CT 101', 'Instance FastAPI pertama. Aplikasi, dataset, RAM, disk, worker, dan jumlah vCPU terlihat sama dengan backend lain; quota CPU berubah sesuai skenario.'],
+      backend2: ['Backend 02 · CT 102', 'Instance FastAPI kedua. CPU limit 1 vCPU pada skenario homogen maupun heterogen.'],
+      backend3: ['Backend 03 · CT 103', 'Instance FastAPI ketiga. Quota CPU 1 vCPU (homogen) atau 1,5 vCPU (heterogen).'],
+      monitoring: ['Prometheus + Grafana · CT 104', 'Prometheus mengambil metrik aplikasi dari setiap backend. Grafana menyajikan panel performa dan kesehatan sistem.'],
+      cgroup: ['Collector cgroup host', 'Metrik quota CPU, throttling, dan penggunaan resource dibaca dari cgroup container pada host Proxmox.'],
+    };
+    const routes = [...document.querySelectorAll('.route')];
+    let capacity = 'heterogeneous';
+    let algorithm = 'wrr';
+    function update() {
+      const quotas = capacityValues[capacity];
+      const weights = algorithm === 'wrr' && capacity === 'heterogeneous' ? ['1', '2', '3'] : ['1', '1', '1'];
+      quotas.forEach((value, i) => { document.getElementById(`quota-b${i + 1}`).textContent = `${value} vCPU`; });
+      weights.forEach((value, i) => { document.getElementById(`weight-b${i + 1}`).textContent = value; });
+      routes.forEach((route, i) => route.style.strokeWidth = algorithm === 'wrr' ? String(1.6 + Number(weights[i]) * 0.8) : '2.2');
+      document.getElementById('algo-badge').textContent = `${{rr:'RR',wrr:'Weighted RR',lc:'Least Connections'}[algorithm]} · ${capacity === 'homogeneous' ? 'homogen' : 'heterogen'}`;
+      const policy = {
+        rr: 'Round Robin: request dibagikan bergiliran dengan bobot sama pada semua backend.',
+        wrr: `Weighted Round Robin: rasio bobot saat ini ${weights.join(':')}${capacity === 'heterogeneous' ? '; proporsi mengikuti quota CPU heterogen.' : '; kapasitas homogen memakai bobot setara.'}`,
+        lc: 'Least Connections: request baru diarahkan ke backend dengan koneksi aktif paling sedikit; bobot semua backend setara.',
+      };
+      document.getElementById('policy').textContent = policy[algorithm];
+      document.querySelectorAll('[data-capacity]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.capacity === capacity)));
+      document.querySelectorAll('[data-algorithm]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.algorithm === algorithm)));
+      document.querySelectorAll('#route-label-1,#route-label-2,#route-label-3').forEach((label, i) => {
+        label.textContent = algorithm === 'wrr' ? `w${weights[i]}` : algorithm === 'lc' ? 'LC' : 'RR';
+      });
+    }
+    document.querySelectorAll('[data-capacity]').forEach((button) => button.addEventListener('click', () => { capacity = button.dataset.capacity; update(); }));
+    document.querySelectorAll('[data-algorithm]').forEach((button) => button.addEventListener('click', () => { algorithm = button.dataset.algorithm; update(); }));
+    function selectNode(element) {
+      const key = element.dataset.node;
+      const [title, description] = descriptions[key];
+      document.getElementById('detail-title').textContent = title;
+      document.getElementById('detail-copy').textContent = description;
+      document.querySelectorAll('.interactive-node').forEach((node) => node.classList.toggle('selected', node === element));
+    }
+    document.querySelectorAll('.interactive-node').forEach((element) => {
+      element.addEventListener('click', () => selectNode(element));
+      element.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectNode(element); } });
+    });
+    update();
+  </script>
+</body>
+</html>
