@@ -33,6 +33,29 @@ Untuk menjalankan versi interaktif secara lokal, buka file HTML di browser atau 
 | Proxmox deployment and Ansible | [`ansible/`](ansible/) · [`scripts/`](scripts/) |
 | Architecture notes and experiment method | [`docs/architecture.md`](docs/architecture.md) · [`docs/methodology.md`](docs/methodology.md) |
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Dashboard tambak garam</strong><br>
+      <a href="docs/images/dashboard-tambak.png"><img src="docs/images/dashboard-tambak.png" alt="Dashboard Salt Farm Monitoring System" width="100%"></a>
+    </td>
+    <td width="50%" align="center">
+      <strong>Grafana monitoring</strong><br>
+      <a href="docs/images/grafana-monitoring.png"><img src="docs/images/grafana-monitoring.png" alt="Grafana dashboard dengan panel monitoring tiga backend" width="100%"></a>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <strong>Proxmox Server View</strong><br>
+      <a href="docs/images/proxmox-server-view.png"><img src="docs/images/proxmox-server-view.png" alt="Tampilan Proxmox Server View untuk CT 100 sampai CT 104" width="100%"></a>
+    </td>
+  </tr>
+</table>
+
+Klik gambar untuk membuka ukuran penuh. Screenshot dashboard dan Grafana diambil langsung dari layanan pada 2 Desember 2026; screenshot Proxmox berasal dari tampilan yang diberikan untuk proyek ini. Grafik RPS/latency Grafana tampak mendekati nol karena tidak ada load test aktif saat screenshot diambil. Data dashboard memakai timestamp dataset simulasi yang deterministik.
+
 ## Components
 
 - FastAPI dashboard and deterministic simulated sensor data on three identical backends.
