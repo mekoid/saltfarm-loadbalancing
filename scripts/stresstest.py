@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Run a reproducible k6 load test against the Salt Farm load balancer."""
+
+from __future__ import annotations
+
+import fcntl
+import os
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import URLError
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def env(name: str, default: str) -> str:
+    return os.environ.get(name, default)
+
+
+def main() -> int:
+    base_url = env("BASE_URL", "http://tambakgaram.tripens").rstrip("/")
+    baseline = env("BASELINE", "160")
+    level = env("LEVEL", "medium")
+    workload = env("WORKLOAD", "uniform")
+    duration = env("DURATION", "60s")
+    preallocated_vus = env("PREALLOCATED_VUS", "64")
+    max_vus = env("MAX_VUS", "128")
+    cooldown = env("COOLDOWN", "10")
+
+    try:
+        baseline_value = int(baseline)
+        if baseline_value <= 0:
+            raise ValueError
+    except ValueError:
+        print("BASELINE must be a positive integer", file=sys.stderr)
+        return 2
+    try:
+        cooldown_seconds = float(cooldown)
+        if cooldown_seconds < 0:
+            raise ValueError
+    except ValueError:
+        print("COOLDOWN must be a non-negative number of seconds", file=sys.stderr)
+        return 2
+
+    level_percent = {"low": 20, "medium": 50, "high": 90}
+    if level not in level_percent:
+        print("LEVEL must be low, medium, or high", file=sys.stderr)
+        return 2
+    test_file = {"uniform": "uniform.js", "variable": "variable.js"}.get(workload)
+    if test_file is None:
+        print("WORKLOAD must be uniform or variable", file=sys.stderr)
+        return 2
+    rate = max(1, baseline_value * level_percent[level] // 100)
+
+    k6 = shutil.which("k6")
+    if not k6:
+        local_k6 = Path.home() / ".local/bin/k6"
+        if local_k6.is_file() and os.access(local_k6, os.X_OK):
+            k6 = str(local_k6)
+    if not k6:
+        print("k6 not found; install k6 or add it to PATH", file=sys.stderr)
+        return 127
+
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    output = Path(env("RUN_DIR", f"results/raw/stress-{level}-{workload}-{timestamp}"))
+    if not output.is_absolute():
+        output = ROOT / output
+    output.mkdir(parents=True, exist_ok=True)
+    lock_file = (output / ".lock").open("w")
+    try:
+        fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print(f"Another test is using {output}", file=sys.stderr)
+        return 1
+
+    print(f"Target: {base_url} | rate: {rate} req/s ({level}) | workload: {workload} | duration: {duration}")
+    try:
+        with urlopen(f"{base_url}/health", timeout=5) as response:
+            if response.status != 200:
+                raise RuntimeError(f"health check returned HTTP {response.status}")
+        with urlopen(f"{base_url}/api/backend", timeout=10) as response:
+            headers = "".join(f"{key}: {value}\n" for key, value in response.headers.items())
+        (output / "lb-headers.txt").write_text(headers)
+    except (URLError, TimeoutError, RuntimeError) as error:
+        print(f"Health check failed for {base_url}: {error}", file=sys.stderr)
+        return 1
+
+    started = datetime.now(timezone.utc).isoformat()
+    (output / "config.txt").write_text(
+        f"started_utc={started}\nbase_url={base_url}\nrate={rate}\n"
+        f"level={level}\nworkload={workload}\nduration={duration}\n"
+    )
+    command = [
+        k6,
+        "run",
+        "--summary-export",
+        str(output / "summary.json"),
+        "--out",
+        f"json={output / 'samples.json.gz'}",
+        str(ROOT / "tests" / test_file),
+    ]
+    run_env = os.environ.copy()
+    run_env.update(
+        BASE_URL=base_url,
+        RATE=str(rate),
+        DURATION=duration,
+        PREALLOCATED_VUS=preallocated_vus,
+        MAX_VUS=max_vus,
+    )
+    log_path = output / "k6.log"
+    with log_path.open("w") as log:
+        process = subprocess.Popen(
+            command,
+            cwd=ROOT,
+            env=run_env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
+        assert process.stdout is not None
+        for line in process.stdout:
+            print(line, end="")
+            log.write(line)
+            log.flush()
+        status = process.wait()
+
+    (output / "finished_utc.txt").write_text(datetime.now(timezone.utc).isoformat() + "\n")
+    with (output / "config.txt").open("a") as config:
+        config.write(f"k6_exit_code={status}\n")
+    print(f"Results: {output}")
+    print("Grafana: http://monitoring.tripens/d/saltfarm/salt-farm-monitoring")
+    if cooldown_seconds > 0:
+        time.sleep(cooldown_seconds)
+    return status
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

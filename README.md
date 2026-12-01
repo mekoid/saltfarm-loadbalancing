@@ -30,10 +30,10 @@ Deployment targets an existing Proxmox VE host and CT 100–104; it does not cre
 Example low-level check through the configured load balancer:
 
 ```bash
-BASE_URL=http://tambakgaram.tripens LEVEL=low DURATION=20s scripts/stress-test.sh
+BASE_URL=http://tambakgaram.tripens LEVEL=low DURATION=20s python3 scripts/stresstest.py
 ```
 
-See [methodology](docs/methodology.md) for the experimental matrix and [stress script](scripts/stress-test.sh) for supported options. Generated measurements belong in `results/` and are excluded from Git by default; publish only reviewed, anonymized summaries.
+See [methodology](docs/methodology.md) for the experimental matrix and [stress script](scripts/stresstest.py) for supported options. Generated measurements belong in `results/` and are excluded from Git by default; publish only reviewed, anonymized summaries.
 
 ## Private local DNS (optional)
 
