@@ -6,12 +6,15 @@ Research project comparing Round Robin (RR), Weighted Round Robin (WRR), and Lea
 
 ```mermaid
 flowchart LR
-  classDef client fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:1px
-  classDef network fill:#eff6ff,stroke:#3b82f6,color:#172554,stroke-width:1px
-  classDef balancer fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-  classDef backend fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1px
-  classDef monitoring fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1px
-  classDef host fill:#f5f3ff,stroke:#7c3aed,color:#3b0764,stroke-width:1px
+  classDef client fill:#e2e8f0,stroke:#475569,color:#0f172a,stroke-width:2px
+  classDef dns fill:#ccfbf1,stroke:#0f766e,color:#134e4a,stroke-width:2px
+  classDef network fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+  classDef balancer fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:3px
+  classDef backend1 fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+  classDef backend2 fill:#fce7f3,stroke:#db2777,color:#831843,stroke-width:2px
+  classDef backend3 fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+  classDef monitoring fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+  classDef host fill:#f3e8ff,stroke:#9333ea,color:#581c87,stroke-width:2px
 
   subgraph Clients["Clients"]
     Browser["Browser"]
@@ -58,16 +61,33 @@ flowchart LR
   Bridge --- MON
 
   class Browser,K6 client
-  class DNS,Ingress,Bridge network
+  class DNS dns
+  class Ingress,Bridge network
   class PVEUI,Collector,Cgroups host
   class LB balancer
-  class B1,B2,B3 backend
+  class B1 backend1
+  class B2 backend2
+  class B3 backend3
   class MON monitoring
+
+  linkStyle 0,1 stroke:#0f766e,stroke-width:2px,stroke-dasharray:5 4
+  linkStyle 2,3,5,7,8,9 stroke:#2563eb,stroke-width:2px
+  linkStyle 4 stroke:#9333ea,stroke-width:2px
+  linkStyle 6,10 stroke:#16a34a,stroke-width:2px
+  linkStyle 11,12,13,14,15 stroke:#16a34a,stroke-width:2px,stroke-dasharray:5 4
+  linkStyle 16,17,18,19,20 stroke:#64748b,stroke-width:1px
 ```
 
-**Explore:** [Application & API](docs/architecture.md#application-api) · [Load-balancing and capacity](docs/architecture.md#services) · [Monitoring](docs/deployment.md#verification-and-artifacts) · [Experiment method](docs/methodology.md) · [Deployment](ansible/README.md)
+**Component map · click to open source**
 
-The diagram is rendered by GitHub from Mermaid; the links below it jump to the implementation details for each area.
+| Layer | Source |
+|---|---|
+| Load balancer and algorithms | [`infrastructure/nginx/`](infrastructure/nginx/) |
+| FastAPI application and sensor data | [`app/`](app/) |
+| Prometheus and Grafana | [`monitoring/`](monitoring/) |
+| k6 workloads | [`tests/`](tests/) |
+| Proxmox deployment and Ansible | [`ansible/`](ansible/) · [`scripts/`](scripts/) |
+| Architecture notes and experiment method | [`docs/architecture.md`](docs/architecture.md) · [`docs/methodology.md`](docs/methodology.md) |
 
 ## Components
 
