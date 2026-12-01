@@ -54,8 +54,6 @@ Untuk menjalankan versi interaktif secara lokal, buka file HTML di browser atau 
   </tr>
 </table>
 
-Klik gambar untuk membuka ukuran penuh. Screenshot dashboard dan Grafana diambil langsung dari layanan pada 2 Desember 2026; screenshot Proxmox berasal dari tampilan yang diberikan untuk proyek ini. Grafik RPS/latency Grafana tampak mendekati nol karena tidak ada load test aktif saat screenshot diambil. Data dashboard memakai timestamp dataset simulasi yang deterministik.
-
 ## Components
 
 - FastAPI dashboard and deterministic simulated sensor data on three identical backends.
