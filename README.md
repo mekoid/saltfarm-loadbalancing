@@ -1,16 +1,81 @@
 # Salt Farm Monitoring & Load Balancing
 
-Project for evaluating Round Robin (RR), Weighted Round Robin (WRR), and Least Connections (LC) across three FastAPI backends with homogeneous and heterogeneous CPU quotas.
+Research project comparing Round Robin (RR), Weighted Round Robin (WRR), and Least Connections (LC) across three FastAPI backends with homogeneous and heterogeneous CPU quotas.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  classDef client fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:1px
+  classDef network fill:#eff6ff,stroke:#3b82f6,color:#172554,stroke-width:1px
+  classDef balancer fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+  classDef backend fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1px
+  classDef monitoring fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1px
+  classDef host fill:#f5f3ff,stroke:#7c3aed,color:#3b0764,stroke-width:1px
+
+  subgraph Clients["Clients"]
+    Browser["Browser"]
+    K6["k6 load generator"]
+  end
+
+  subgraph PVE["Proxmox VE · existing containers"]
+    DNS["Dnsmasq<br/>local .tripens DNS"]
+    Ingress["Host port forwarding<br/>80 · 3000 · 9090"]
+    PVEUI["Proxmox UI<br/>HTTPS :8006"]
+    Bridge["vmbr1 private bridge<br/>DHCP · NAT"]
+    Collector["cgroup collector<br/>:9105"]
+    Cgroups["Host cgroup metrics"]
+
+    subgraph Services["LXC services"]
+      LB["CT 100 · Nginx<br/>RR · WRR · LC<br/>App + Grafana proxy"]
+      B1["CT 101 · Backend 01<br/>FastAPI · 2 workers<br/>2 vCPU · 512 MB"]
+      B2["CT 102 · Backend 02<br/>FastAPI · 2 workers<br/>2 vCPU · 512 MB"]
+      B3["CT 103 · Backend 03<br/>FastAPI · 2 workers<br/>2 vCPU · 512 MB"]
+      MON["CT 104 · Prometheus + Grafana"]
+    end
+  end
+
+  Browser -. "DNS lookup" .-> DNS
+  K6 -. "DNS lookup" .-> DNS
+  Browser -->|"web traffic"| Ingress
+  K6 -->|"constant arrival rate"| Ingress
+  Browser -->|"management"| PVEUI
+  Ingress -->|":80"| LB
+  Ingress -->|":3000 / :9090"| MON
+  LB -->|"application requests"| B1
+  LB -->|"application requests"| B2
+  LB -->|"application requests"| B3
+  LB -->|"monitoring.tripens"| MON
+  MON -. "scrape /metrics" .-> B1
+  MON -. "scrape /metrics" .-> B2
+  MON -. "scrape /metrics" .-> B3
+  MON -. "scrape :9105" .-> Collector
+  Collector --> Cgroups
+  Bridge --- LB
+  Bridge --- B1
+  Bridge --- B2
+  Bridge --- B3
+  Bridge --- MON
+
+  class Browser,K6 client
+  class DNS,Ingress,Bridge network
+  class PVEUI,Collector,Cgroups host
+  class LB balancer
+  class B1,B2,B3 backend
+  class MON monitoring
+```
+
+**Explore:** [Application & API](docs/architecture.md#application-api) · [Load-balancing and capacity](docs/architecture.md#services) · [Monitoring](docs/deployment.md#verification-and-artifacts) · [Experiment method](docs/methodology.md) · [Deployment](ansible/README.md)
+
+The diagram is rendered by GitHub from Mermaid; the links below it jump to the implementation details for each area.
 
 ## Components
 
 - FastAPI dashboard and deterministic simulated sensor data on three identical backends.
 - Nginx load balancer with switchable RR, WRR, and LC configurations.
-- Prometheus metrics and a provisioned Grafana dashboard, including per-backend performance panels.
-- k6 workloads and scripts to run and analyze reproducible experiments.
-- Bash deployment and capacity controls, plus an Ansible orchestration playbook for existing Proxmox LXC containers.
-
-See the [architecture diagram](docs/architecture.md) for network paths, services, and monitoring flows.
+- Prometheus metrics and Grafana panels for per-backend performance.
+- k6 workloads and scripts for reproducible experiments.
+- Bash deployment and capacity controls, plus Ansible orchestration for existing Proxmox LXC containers.
 
 ## Local development
 
