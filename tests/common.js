@@ -6,12 +6,13 @@ import { Counter } from 'k6/metrics';
 const perBackend = new Counter('backend_responses');
 const rate = Number(__ENV.RATE || 1);
 const vus = Number(__ENV.VUS || 64);
+const maxVus = Number(__ENV.MAX_VUS || vus);
 export const options = {
   scenarios: {
     workload: {
       executor: 'constant-arrival-rate',
       rate, timeUnit: '1s', duration: __ENV.DURATION || '30s',
-      preAllocatedVUs: vus, maxVUs: vus, gracefulStop: '35s',
+      preAllocatedVUs: vus, maxVUs, gracefulStop: '35s',
     },
   },
   summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'min', 'max', 'count'],

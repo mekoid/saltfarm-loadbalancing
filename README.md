@@ -30,10 +30,10 @@ Deployment targets an existing Proxmox VE host and CT 100–104; it does not cre
 Example low-level check through the configured load balancer:
 
 ```bash
-BASE_URL=http://tambakgaram.tripens LEVEL=low DURATION=20s python3 scripts/stresstest.py
+python3 scripts/stresstest.py low --duration 20s
 ```
 
-See [methodology](docs/methodology.md) for the experimental matrix and [stress script](scripts/stresstest.py) for supported options. Generated measurements belong in `results/` and are excluded from Git by default; publish only reviewed, anonymized summaries.
+Add `--workload variable` for the 50/30/20 light/medium/heavy mix or `--baseline 200` to change the capacity baseline. See [methodology](docs/methodology.md) and `python3 scripts/stresstest.py --help` for options. Generated measurements belong in `results/` and are excluded from Git by default; publish only reviewed, anonymized summaries.
 
 ## Private local DNS (optional)
 

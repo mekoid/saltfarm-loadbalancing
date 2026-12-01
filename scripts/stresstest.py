@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import fcntl
+import argparse
 import os
 import shutil
 import subprocess
@@ -22,28 +23,47 @@ def env(name: str, default: str) -> str:
 
 
 def main() -> int:
-    base_url = env("BASE_URL", "http://tambakgaram.tripens").rstrip("/")
-    baseline = env("BASELINE", "160")
-    level = env("LEVEL", "medium")
-    workload = env("WORKLOAD", "uniform")
-    duration = env("DURATION", "60s")
-    preallocated_vus = env("PREALLOCATED_VUS", "64")
-    max_vus = env("MAX_VUS", "128")
-    cooldown = env("COOLDOWN", "10")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("level", nargs="?", choices=("low", "medium", "high"),
+                        default=env("LEVEL", "medium"),
+                        help="load level (default: medium; or LEVEL environment variable)")
+    parser.add_argument("--base-url", default=env("BASE_URL", "http://tambakgaram.tripens"))
+    parser.add_argument("--baseline", default=env("BASELINE", "160"), type=int,
+                        help="baseline capacity in requests/second (default: 160)")
+    parser.add_argument("--workload", choices=("uniform", "variable"), default=env("WORKLOAD", "uniform"))
+    parser.add_argument("--duration", default=env("DURATION", "60s"))
+    parser.add_argument("--vus", default=env("VUS", "64"), type=int,
+                        help="pre-allocated k6 virtual users")
+    parser.add_argument("--max-vus", default=env("MAX_VUS", "128"), type=int,
+                        help="maximum k6 virtual users")
+    parser.add_argument("--cooldown", default=env("COOLDOWN", "10"), type=float,
+                        help="cooldown after test, in seconds")
+    parser.add_argument("--run-dir", default=env("RUN_DIR", ""), help="override result directory")
+    args = parser.parse_args()
+
+    base_url = args.base_url.rstrip("/")
+    baseline_value = args.baseline
+    level = args.level
+    workload = args.workload
+    duration = args.duration
+    preallocated_vus = args.vus
+    max_vus = args.max_vus
+    cooldown_seconds = args.cooldown
 
     try:
-        baseline_value = int(baseline)
         if baseline_value <= 0:
             raise ValueError
     except ValueError:
         print("BASELINE must be a positive integer", file=sys.stderr)
         return 2
     try:
-        cooldown_seconds = float(cooldown)
         if cooldown_seconds < 0:
             raise ValueError
     except ValueError:
         print("COOLDOWN must be a non-negative number of seconds", file=sys.stderr)
+        return 2
+    if preallocated_vus <= 0 or max_vus < preallocated_vus:
+        print("VUS must be positive and MAX_VUS must be at least VUS", file=sys.stderr)
         return 2
 
     level_percent = {"low": 20, "medium": 50, "high": 90}
@@ -66,7 +86,7 @@ def main() -> int:
         return 127
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    output = Path(env("RUN_DIR", f"results/raw/stress-{level}-{workload}-{timestamp}"))
+    output = Path(args.run_dir or f"results/raw/stress-{level}-{workload}-{timestamp}")
     if not output.is_absolute():
         output = ROOT / output
     output.mkdir(parents=True, exist_ok=True)
@@ -108,7 +128,7 @@ def main() -> int:
         BASE_URL=base_url,
         RATE=str(rate),
         DURATION=duration,
-        PREALLOCATED_VUS=preallocated_vus,
+        VUS=str(preallocated_vus),
         MAX_VUS=max_vus,
     )
     log_path = output / "k6.log"

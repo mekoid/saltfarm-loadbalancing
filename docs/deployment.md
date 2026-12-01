@@ -41,4 +41,4 @@ scripts/health-check.sh rr
 
 ## Verification and artifacts
 
-Run `scripts/health-check.sh <rr|wrr|lc>` on Proxmox. From the load generator, run `python3 scripts/stresstest.py` with `BASE_URL` set to the load balancer. Generated logs and measurements are ignored by Git by default; review and anonymize any evidence before publishing.
+Run `scripts/health-check.sh <rr|wrr|lc>` on Proxmox. From the load generator, run `python3 scripts/stresstest.py low`; choose `medium` or `high` for greater offered load. Generated logs and measurements are ignored by Git by default; review and anonymize any evidence before publishing.
