@@ -33,61 +33,11 @@ The configuration checked on **December 2, 2026** had the heterogeneous capacity
 
 ### Request and monitoring flow
 
-```mermaid
-flowchart LR
-  classDef client fill:#eaf0f2,stroke:#536b76,color:#20323a,stroke-width:2px
-  classDef network fill:#d9f2ee,stroke:#08776d,color:#075950,stroke-width:2px
-  classDef balancer fill:#fff1d6,stroke:#c47a18,color:#70420b,stroke-width:2px
-  classDef backend1 fill:#e1f0ff,stroke:#3b82b4,color:#173c59,stroke-width:2px
-  classDef backend2 fill:#eee8ff,stroke:#7963b7,color:#382c63,stroke-width:2px
-  classDef backend3 fill:#e5f4e7,stroke:#448b58,color:#244c30,stroke-width:2px
-  classDef monitor fill:#fce8e5,stroke:#c45e50,color:#642e28,stroke-width:2px
-  classDef host fill:#f0eafb,stroke:#8660aa,color:#442c5c,stroke-width:2px
+<p align="center">
+  <img src="docs/request-flow.svg" alt="Request flow from clients through local DNS and Nginx to the FastAPI backends, with metrics collected by Prometheus and displayed in Grafana" width="100%">
+</p>
 
-  subgraph CLIENTS[Clients]
-    Browser[Web dashboard]
-    K6[k6 load generator]
-  end
-
-  subgraph PVE[Proxmox VE · vmbr1]
-    DNS[Dnsmasq · .tripens zone]
-    LB[CT 100 · Nginx<br/>RR · WRR · Least Connections]
-    B1[CT 101 · FastAPI<br/>2 workers · quota 0.5 / 1 (het/hom)]
-    B2[CT 102 · FastAPI<br/>2 workers · quota 1 / 1 (het/hom)]
-    B3[CT 103 · FastAPI<br/>2 workers · quota 1.5 / 1 (het/hom)]
-    Prom[CT 104 · Prometheus]
-    Grafana[CT 104 · Grafana]
-    Cgroup[Proxmox host cgroup collector]
-  end
-
-  Browser -. DNS lookup .-> DNS
-  K6 -. DNS lookup .-> DNS
-  Browser -->|HTTP request| LB
-  K6 -->|test traffic| LB
-  LB -->|RR equal weight · WRR weight 1 · LC min active connections| B1
-  LB -->|RR equal weight · WRR weight 2 · LC min active connections| B2
-  LB -->|RR equal weight · WRR weight 3 · LC min active connections| B3
-  B1 -->|API response| LB
-  B2 -->|API response| LB
-  B3 -->|API response| LB
-  LB -->|HTTP response| Browser
-  LB -->|HTTP response| K6
-  LB -->|Grafana reverse proxy| Grafana
-  B1 -. /metrics .-> Prom
-  B2 -. /metrics .-> Prom
-  B3 -. /metrics .-> Prom
-  Cgroup -. CPU quota · throttling · memory .-> Prom
-  Prom --> Grafana
-
-  class Browser,K6 client
-  class DNS network
-  class LB balancer
-  class B1 backend1
-  class B2 backend2
-  class B3 backend3
-  class Prom,Grafana monitor
-  class Cgroup host
-```
+The flow diagram is an SVG so it renders consistently on GitHub and in cloned repositories.
 
 **Component map · source code**
 
