@@ -12,7 +12,7 @@ export const options = {
     workload: {
       executor: 'constant-arrival-rate',
       rate, timeUnit: '1s', duration: __ENV.DURATION || '30s',
-      preAllocatedVUs: vus, maxVUs, gracefulStop: '35s',
+      preAllocatedVUs: vus, maxVUs: maxVus, gracefulStop: '35s',
     },
   },
   summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'min', 'max', 'count'],
