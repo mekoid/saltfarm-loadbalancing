@@ -27,12 +27,16 @@ panels = [
         '100 * salt_host_root_used_bytes / salt_host_root_size_bytes',
         'salt_host_thin_pool_percent',
     )),
+    ("Load balancer CPU quota utilization", (
+        '100 * rate(salt_ct_cpu_seconds_total{ctid="100"}[1m]) / on(ctid) salt_ct_quota_cores{ctid="100"}',
+    )),
     ("Active requests", ("salt_active_requests",)),
     ("Container network bytes/s", ("rate(salt_ct_network_receive_bytes_total[1m])", "rate(salt_ct_network_transmit_bytes_total[1m])")),
 ]
 datasource = {"type": "prometheus", "uid": "salt-prometheus"}
 dashboard = {
     "title": "Salt Farm Monitoring", "uid": "saltfarm", "schemaVersion": 39,
+    "description": "Application metrics show HTTP requests reaching FastAPI. Use k6 results for end-to-end latency, proxy errors, and dropped iterations.",
     "time": {"from": "now-30m", "to": "now"}, "refresh": "10s",
     "panels": [
         {"id": i + 1, "title": title, "type": "timeseries", "datasource": datasource,
@@ -41,6 +45,24 @@ dashboard = {
         for i, (title, queries) in enumerate(panels)
     ],
 }
+
+summary_units = {
+    "Requests per second": "reqps", "Response latency": "s", "Request distribution": "reqps",
+    "Backend CPU utilization": "percent", "Backend CPU throttling": "percent",
+    "Error rate": "percent", "Backend memory utilization": "percent", "Host resource utilization": "percent",
+    "Load balancer CPU quota utilization": "percent", "Container network bytes/s": "Bps",
+}
+for panel in dashboard["panels"]:
+    if panel["title"] in summary_units:
+        panel["fieldConfig"] = {"defaults": {"unit": summary_units[panel["title"]], "min": 0}}
+    if panel["title"] == "Response latency":
+        for target, label in zip(panel["targets"], ("Average", "P50", "P95", "P99")):
+            target["legendFormat"] = label
+    if panel["title"] == "Backend CPU utilization":
+        panel["targets"] = panel["targets"][:1]
+    if panel["title"] == "Host resource utilization":
+        for target, label in zip(panel["targets"], ("Host CPU", "Host memory", "Root disk", "Thin pool {{kind}}")):
+            target["legendFormat"] = label
 
 next_id = len(dashboard["panels"]) + 1
 remaining_summary = dashboard["panels"][2:]

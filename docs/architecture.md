@@ -1,30 +1,39 @@
-# Architecture
+# System architecture
 
-The system flow diagram is at the top of the repository [README](../README.md#architecture). This page documents service roles, capacity scenarios, and API routes.
+![System block diagram](diagrams/system.svg)
 
-The project uses existing Proxmox LXC containers. The deployment's default internal bridge subnet is `172.29.240.0/24`; addresses and ports are configured on the Proxmox host and should be treated as environment-specific. Container IDs are configurable only by adapting the deployment scripts and playbook.
+One existing Proxmox VE host runs five LXC containers. Nginx serves the Salt Farm application and forwards the Grafana virtual host. Prometheus scrapes each FastAPI instance and a Proxmox host collector. The collector reads the host-side cgroup v2 of each CT, including the effective CPU quota.
 
-## Services
+| CT | Service | Visible vCPU | RAM | Root disk | Application workers |
+|---|---|---:|---:|---:|---:|
+| 100 | Nginx | 1 | 256 MiB | 1 GiB | — |
+| 101 | FastAPI | 2 | 512 MiB | 2 GiB | 2 |
+| 102 | FastAPI | 2 | 512 MiB | 2 GiB | 2 |
+| 103 | FastAPI | 2 | 512 MiB | 2 GiB | 2 |
+| 104 | Prometheus and Grafana | 1 | 1,024 MiB | 3 GiB | — |
 
-| Container | Service | Default listener |
-|---|---|---|
-| CT 100 | Nginx reverse proxy and load balancer | HTTP 80 |
-| CT 101–103 | FastAPI + Uvicorn, two workers each | HTTP 8000 |
-| CT 104 | Prometheus, Grafana | 9090, 3000 |
+The [HTTP request flowchart](http-request-flowchart.svg) shows routing through Nginx. The [experiment protocol](methodology.md) describes the CPU profiles and how the active configuration is verified.
 
-Nginx serves the application and proxies Grafana by virtual host. RR and LC use equal server weights; WRR uses equal weights for homogeneous capacity and 1:2:3 for heterogeneous capacity. A Proxmox-host collector reads parent cgroup metrics so CPU quota and throttling correspond to each LXC.
+## Routes
 
-CPU quota scenarios (the number of visible vCPUs stays the same):
+| Route | Function |
+|---|---|
+| `/`, `/health` | Dashboard and health check |
+| `/api/sensors`, `/api/history` | Current observation and historical dataset |
+| `/api/statistics`, `/api/prediction` | Dashboard aggregates and simple daily estimate |
+| `/api/workload/{light,medium,heavy}` | Sensor read, rolling statistics, and crystallizer simulation |
+| `/api/benchmark/pbkdf2/{light,medium,heavy}` | Separate synthetic benchmark |
+| `/api/backend`, `/metrics` | Identity and deployment fingerprints, and Prometheus metrics |
 
-| Capacity scenario | Backend 01 | Backend 02 | Backend 03 |
-|---|---:|---:|---:|
-| Homogeneous | 1 core | 1 core | 1 core |
-| Heterogeneous | 0.5 core | 1 core | 1.5 cores |
+All workers use the same deterministic 168 hourly sensor readings. The dashboard datasets and API remain compatible with the existing frontend.
 
-## Application API
+## Client addresses
 
-`/`, `/health`, `/api/sensors`, `/api/history`, `/api/statistics`, `/api/prediction`, `/api/backend`, `/api/workload/{light,medium,heavy}`, and `/metrics`.
+| Address | Service |
+|---|---|
+| `http://tambakgaram.tripens` | Salt Farm dashboard and API through CT 100 |
+| `http://monitoring.tripens` | Grafana through CT 100 |
+| `https://proxmox.tripens:8006` | Proxmox management |
+| `http://monitoring.tripens:9090` | Prometheus on the lab network |
 
-## Optional private DNS
-
-Dnsmasq can serve the local `.tripens` zone. A-records point to the Proxmox host's LAN address; Nginx routes application and Grafana by `Host`, while Proxmox UI uses port 8006. Configure the actual LAN and upstream DNS addresses per installation; do not publish credentials or client-specific resolver settings.
+The names come from private Dnsmasq. See [DNS setup](dns.md) for environment prerequisites.

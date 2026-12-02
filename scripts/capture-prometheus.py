@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Archive the observed Prometheus series for one actual k6 run."""
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -23,10 +24,24 @@ metrics = [
 ]
 archive = {}
 for metric in metrics:
-    query = urlencode({"query": metric, "start": start, "end": end, "step": 5})
-    with urlopen(f"{base}/api/v1/query_range?{query}", timeout=10) as response:
+    # A range vector returns original scrape times. A query_range of an instant
+    # vector repeats the last scraped counter on each evaluation step.
+    span = max(1, math.ceil(end - start) + 1)
+    query = urlencode({"query": f"{metric}[{span}s]", "time": end})
+    with urlopen(f"{base}/api/v1/query?{query}", timeout=10) as response:
         data = json.load(response)
     if data["status"] != "success":
         raise RuntimeError(f"Prometheus query failed: {metric}: {data}")
-    archive[metric] = data["data"]["result"]
-(trial / "prometheus.json").write_text(json.dumps(archive, separators=(",", ":")))
+    archive[metric] = [
+        {**series, "values": [point for point in series["values"] if start <= point[0] <= end]}
+        for series in data["data"]["result"]
+    ]
+min_samples = int(os.getenv("MIN_CPU_SAMPLES", "2"))
+for metric in ("salt_ct_cpu_seconds_total", "salt_ct_cpu_periods_total",
+               "salt_ct_cpu_throttled_periods_total"):
+    observed = {s["metric"].get("ctid") for s in archive[metric] if len(s["values"]) >= min_samples}
+    if not {"100", "101", "102", "103"} <= observed:
+        raise RuntimeError(f"Insufficient samples for {metric}: {observed}")
+pending = trial / ".prometheus.pending"
+pending.write_text(json.dumps(archive, separators=(",", ":")))
+pending.replace(trial / "prometheus.json")

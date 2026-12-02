@@ -1,0 +1,23 @@
+digraph Experiment {
+  graph [rankdir=TB, bgcolor=white, pad=.15, nodesep=.32, ranksep=.35];
+  node [shape=box, style=filled, fillcolor=white, color="#475569", fontname="DejaVu Sans", fontsize=11, margin=".15,.08"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=9];
+  a [shape=oval,label="Start"];
+  b [label="Verify services and measure pilot capacity"];
+  c [label="Create seeded matrix and lock the manifest"];
+  d [label="Apply CPU quotas and Nginx algorithm"];
+  e [label="Verify cpu.max, upstream weights and app hashes"];
+  f [label="Warm up, run k6 and capture CPU metrics"];
+  g [shape=diamond,fillcolor="#eaf1f7",label="Valid artifacts?"];
+  h [label="Mark run complete"];
+  i [label="Keep failure log; retry once"];
+  j [shape=diamond,fillcolor="#eaf1f7",label="More pending runs?"];
+  k [label="Restore initial state and analyze completed runs"];
+  a -> b -> c -> d -> e -> f -> g;
+  g -> h [label="Yes"];
+  g -> i [label="No"];
+  h -> j;
+  i -> j [label="After retry"];
+  j:e -> d:e [label="Yes",constraint=false];
+  j -> k [label="No or paused"];
+}

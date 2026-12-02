@@ -11,7 +11,7 @@ This project deploys into an existing Proxmox VE host with five running Debian L
 
 ## Ansible deployment
 
-Copy `ansible/inventory.ini.example` to `ansible/inventory.ini`, then set the host and `collector_ip` to values reachable in the target environment. The playbook archives the source, transfers it to Proxmox, invokes the existing idempotent deployment scripts via SSH, selects capacity and algorithm, and runs a health check.
+Copy `ansible/inventory.ini.example` to `ansible/inventory.ini`, then set the host and `collector_ip` to values reachable in the target environment. The playbook synchronizes the deployment files over SSH, installs the application and Nginx, then applies and verifies the selected capacity and algorithm.
 
 ```bash
 ansible -i ansible/inventory.ini proxmox -m ping
@@ -34,6 +34,12 @@ scripts/health-check.sh rr
 ```
 
 `deploy.sh` uses `pct exec` and `pct push`; package installation is limited to required packages. The capacity switch verifies effective cgroup quotas. Algorithm changes run `nginx -t` before reload.
+
+## Rolling workload update on an existing deployment
+
+From the Proxmox checkout, run `scripts/deploy-workloads.sh` between benchmarks. It stores the CT configurations, current Nginx configuration, application files, Grafana dashboard and network interfaces configuration in a root-only backup on Proxmox. It rolls the three backends one at a time, checks the new workload profile, updates the Grafana dashboard, and restores the original files if verification fails.
+
+Install `scripts/verify-experiment.py` beside the switch scripts on Proxmox. External matrix runs use it to record the effective configuration before and after every case. Keep the controller's application source and deployed backend source in sync.
 
 ## Optional networking and DNS
 

@@ -2,34 +2,11 @@
 
 Research project comparing Round Robin (RR), Weighted Round Robin (WRR), and Least Connections (LC) across three FastAPI backends with homogeneous and heterogeneous CPU quotas.
 
-## System Architecture / Block Diagram
+## System architecture
 
-<p align="center">
-  <a href="docs/system-architecture.html">
-    <img src="docs/system-architecture.svg" alt="Salt Farm Monitoring system block diagram, from the salt pond dashboard through Nginx load balancing and monitoring" width="100%">
-  </a>
-</p>
+![Existing Proxmox services with Nginx, three FastAPI backends, and monitoring](docs/diagrams/system.svg)
 
-Open the [interactive architecture diagram](docs/system-architecture.html) to switch capacity scenarios and load balancing algorithms or select a node to view its role. The pond illustration represents the dashboard using simulated sensor data; the system does not use physical IoT devices.
-
-### System specifications
-
-| Component | CT ID | Visible vCPU | CPU limit (heterogeneous / homogeneous) | RAM | Disk | FastAPI workers |
-|---|---:|---:|---:|---:|---:|---:|
-| Nginx load balancer | 100 | 1 | 1 | 256 MB | 1 GB | — |
-| Backend 01 | 101 | 2 | 0.5 / 1 | 512 MB | 2 GB | 2 |
-| Backend 02 | 102 | 2 | 1 / 1 | 512 MB | 2 GB | 2 |
-| Backend 03 | 103 | 2 | 1.5 / 1 | 512 MB | 2 GB | 2 |
-| Monitoring (Prometheus + Grafana) | 104 | 1 | 1 | 1,024 MB | 3 GB | — |
-
-All backends run the same application and deterministic dataset. RAM, disk, visible vCPU count, and worker count are controlled variables; CPU capacity changes through the container quota. Total backend CPU capacity remains 3 CPUs in both scenarios.
-
-| Capacity scenario | Backend 01 | Backend 02 | Backend 03 | WRR weights |
-|---|---:|---:|---:|---:|
-| Homogeneous | 1 CPU | 1 CPU | 1 CPU | 1 : 1 : 1 |
-| Heterogeneous | 0.5 CPU | 1 CPU | 1.5 CPU | 1 : 2 : 3 |
-
-The configuration checked on **December 2, 2026** had the heterogeneous capacity scenario active. Nginx was running RR at that time; the heterogeneous WRR profile uses weights 1:2:3.
+CT 100 runs Nginx and CT 101–103 run FastAPI. CT 104 hosts Prometheus and Grafana. The Proxmox host exports effective cgroup metrics. Clients use the private `.tripens` DNS zone. See [system specifications](docs/architecture.md) and [the experiment protocol](docs/methodology.md).
 
 ### Request and monitoring flow
 
@@ -87,7 +64,7 @@ Prometheus periodically scrapes the three FastAPI backends and the Proxmox host 
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r app/requirements.txt
-uvicorn app.main:app --app-dir app --reload
+uvicorn app.main:app --reload
 ```
 
 The application is available at `http://127.0.0.1:8000`. API endpoints are listed in `docs/architecture.md`.
@@ -96,19 +73,21 @@ The application is available at `http://127.0.0.1:8000`. API endpoints are liste
 
 Deployment targets an existing Proxmox VE host and CT 100–104; it does not create containers. Read [deployment docs](docs/deployment.md) and [Ansible instructions](ansible/README.md) before applying changes. Ansible inventory and SSH credentials are local operator configuration and must not be committed.
 
-## Load testing
+## Experiments
 
-Example low-level check through the configured load balancer:
+Run k6 from a machine outside Proxmox. First measure an appropriate common baseline, then use the resulting low, medium, and high offered rates for every algorithm and capacity profile.
 
 ```bash
-python3 scripts/stresstest.py low --duration 20s
+export BASE_URL=http://tambakgaram.tripens
+export PVE_SSH=root@your-proxmox-host
+scripts/run-pilot.sh system
+scripts/run-pilot.sh direct
+python3 scripts/summarize-pilot.py results/raw/<pilot-directory>
 ```
 
-The calibrated default baseline is 400 req/s: low/medium/high offer 80/200/360 req/s. Add `--workload variable` for the 50/30/20 light/medium/heavy mix, `--workload heavy` to make every request run the heavy CPU workload, or `--baseline N` to set another baseline. A short heavy overload check is `python3 scripts/stresstest.py high --workload heavy --baseline 334 --duration 10s --vus 512 --max-vus 1500`. See [methodology](docs/methodology.md) and `python3 scripts/stresstest.py --help` for options. Generated measurements belong in `results/` and are excluded from Git by default; publish only reviewed, anonymized summaries.
+The documented lab pilot validated `BASELINE=20`, or 4, 10, and 18 req/s at the three load levels. Recalibrate for a different environment. Start the 360-run matrix with `scripts/run-experiment.sh`. Set `RUN_DIR` to the printed directory to resume with the same configuration. A `PAUSE` file in that directory stops the runner between trials. Each completed trial includes the before/after configuration, k6 results, load generator CPU, and Prometheus samples. Use k6 for client-side P95 and P99 latency.
 
-To benchmark `/api/statistics` specifically, run `RPS=100 DURATION=60s k6 run tests/statistics.js`. Override `BASE_URL`, `RPS`, `DURATION`, `VUS`, and `MAX_VUS` as needed; output includes per-backend response counts.
-
-The workload benchmark accepts `RPS` and defaults `BASE_URL` to the local load balancer: `k6 run -e RPS=100 tests/benchmark.js`.
+The main workload uses salt farm sensor data. To benchmark PBKDF2 separately, set `BENCHMARK_PROFILE=pbkdf2` and use a separate result directory. [Methodology and result handling](docs/methodology.md). See the [deployment audit and measured pilot](docs/audit.md).
 
 ## Private local DNS (optional)
 

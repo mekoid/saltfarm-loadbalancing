@@ -1,0 +1,27 @@
+digraph SaltFarm {
+  graph [rankdir=LR, bgcolor=white, pad=.18, nodesep=.28, ranksep=.55];
+  node [shape=box, style=filled, fillcolor="#f8fafc", color="#64748b", fontname="DejaVu Sans", fontsize=11, margin=".16,.12"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=9];
+  client [label="External client\nBrowser or k6"];
+  subgraph cluster_proxmox {
+    label="Proxmox VE"; color="#94a3b8"; fontname="DejaVu Sans";
+    dns [label="Dnsmasq\nPrivate .tripens zone"];
+    lb [label="CT 100 · Nginx\nHTTP reverse proxy", fillcolor="#e8f0f7"];
+    be1 [label="CT 101 · FastAPI"];
+    be2 [label="CT 102 · FastAPI"];
+    be3 [label="CT 103 · FastAPI"];
+    collector [label="Host cgroup collector"];
+    p [label="CT 104 · Prometheus"];
+    g [label="CT 104 · Grafana"];
+    mgmt [label="Proxmox UI · HTTPS 8006"];
+    {rank=same; dns; lb; mgmt;}
+    {rank=same; be1; be2; be3; collector;}
+    lb -> {be1 be2 be3} [dir=both];
+    {be1 be2 be3 collector} -> p [style=dashed, color="#36685d"];
+    p -> g [label="metrics"];
+    lb -> g [label="Grafana virtual host", constraint=false];
+  }
+  client -> dns [style=dotted, label="DNS"];
+  client -> lb [dir=both, label="HTTP"];
+  client -> mgmt [style=dotted, label="management"];
+}

@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,8 +29,9 @@ def main() -> int:
                         default=env("LEVEL", "medium"),
                         help="load level (default: medium; or LEVEL environment variable)")
     parser.add_argument("--base-url", default=env("BASE_URL", "http://tambakgaram.tripens"))
-    parser.add_argument("--baseline", default=env("BASELINE", "400"), type=int,
-                        help="baseline capacity in requests/second (default: 400, calibrated near saturation)")
+    parser.add_argument("--baseline", default=env("BASELINE", "200"), type=int,
+                        help="reference requests per second (exploratory default: 200; use the pilot for research)")
+    parser.add_argument("--profile", choices=("domain", "pbkdf2"), default=env("BENCHMARK_PROFILE", "domain"))
     parser.add_argument("--workload", choices=("uniform", "variable", "heavy"), default=env("WORKLOAD", "uniform"))
     parser.add_argument("--duration", default=env("DURATION", "60s"))
     parser.add_argument("--vus", default=env("VUS", "64"), type=int,
@@ -74,7 +76,7 @@ def main() -> int:
     if test_file is None:
         print("WORKLOAD must be uniform or variable", file=sys.stderr)
         return 2
-    rate = max(1, baseline_value * level_percent[level] // 100)
+    rate = max(1, (baseline_value * level_percent[level] + 50) // 100)
 
     k6 = shutil.which("k6")
     if not k6:
@@ -86,16 +88,23 @@ def main() -> int:
         return 127
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    output = Path(args.run_dir or f"results/raw/stress-{level}-{workload}-{timestamp}")
-    if not output.is_absolute():
-        output = ROOT / output
-    output.mkdir(parents=True, exist_ok=True)
-    lock_file = (output / ".lock").open("w")
+    raw = ROOT / "results" / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    lock_file = (raw.parent / ".saltfarm-benchmark.lock").open("a")
     try:
         fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        print(f"Another test is using {output}", file=sys.stderr)
+        print("Another Salt Farm benchmark is active on this controller", file=sys.stderr)
         return 1
+    try:
+        if args.run_dir:
+            output = ROOT / args.run_dir
+            output.mkdir(parents=True, exist_ok=False)
+        else:
+            output = Path(tempfile.mkdtemp(prefix=f"stress-{args.profile}-{level}-{workload}-{timestamp}.", dir=raw))
+    except FileExistsError:
+        print("Choose a new --run-dir; previous results are preserved", file=sys.stderr)
+        return 2
 
     print(f"Target: {base_url} | rate: {rate} req/s ({level}) | workload: {workload} | duration: {duration}")
     try:
@@ -112,7 +121,7 @@ def main() -> int:
     started = datetime.now(timezone.utc).isoformat()
     (output / "config.txt").write_text(
         f"started_utc={started}\nbase_url={base_url}\nrate={rate}\n"
-        f"level={level}\nworkload={workload}\nduration={duration}\n"
+        f"level={level}\nworkload={workload}\nprofile={args.profile}\nduration={duration}\n"
     )
     command = [
         k6,
@@ -124,12 +133,14 @@ def main() -> int:
         str(ROOT / "tests" / test_file),
     ]
     run_env = os.environ.copy()
+    run_env.pop("RPS", None)
     run_env.update(
         BASE_URL=base_url,
         RATE=str(rate),
         DURATION=duration,
         VUS=str(preallocated_vus),
         MAX_VUS=str(max_vus),
+        BENCHMARK_PROFILE=args.profile,
     )
     log_path = output / "k6.log"
     with log_path.open("w") as log:

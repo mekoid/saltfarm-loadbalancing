@@ -2,6 +2,7 @@
   "title": "Salt Farm Monitoring",
   "uid": "saltfarm",
   "schemaVersion": 39,
+  "description": "Application metrics show HTTP requests reaching FastAPI. Use k6 results for end-to-end latency, proxy errors, and dropped iterations.",
   "time": {
     "from": "now-30m",
     "to": "now"
@@ -27,7 +28,13 @@
           "refId": "A",
           "expr": "sum(rate(salt_requests_total{route=~\"/api/workload/.*\"}[1m]))"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        }
+      }
     },
     {
       "id": 2,
@@ -46,24 +53,34 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(salt_request_seconds_sum{route=~\"/api/workload/.*\"}[1m])) / sum(rate(salt_request_seconds_count{route=~\"/api/workload/.*\"}[1m]))"
+          "expr": "sum(rate(salt_request_seconds_sum{route=~\"/api/workload/.*\"}[1m])) / sum(rate(salt_request_seconds_count{route=~\"/api/workload/.*\"}[1m]))",
+          "legendFormat": "Average"
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.5, sum by(le)(rate(salt_request_seconds_bucket{route=~\"/api/workload/.*\"}[1m])))"
+          "expr": "histogram_quantile(0.5, sum by(le)(rate(salt_request_seconds_bucket{route=~\"/api/workload/.*\"}[1m])))",
+          "legendFormat": "P50"
         },
         {
           "refId": "C",
-          "expr": "histogram_quantile(0.95, sum by(le)(rate(salt_request_seconds_bucket{route=~\"/api/workload/.*\"}[1m])))"
+          "expr": "histogram_quantile(0.95, sum by(le)(rate(salt_request_seconds_bucket{route=~\"/api/workload/.*\"}[1m])))",
+          "legendFormat": "P95"
         },
         {
           "refId": "D",
-          "expr": "histogram_quantile(0.99, sum by(le)(rate(salt_request_seconds_bucket{route=~\"/api/workload/.*\"}[1m])))"
+          "expr": "histogram_quantile(0.99, sum by(le)(rate(salt_request_seconds_bucket{route=~\"/api/workload/.*\"}[1m])))",
+          "legendFormat": "P99"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        }
+      }
     },
     {
-      "id": 12,
+      "id": 13,
       "title": "Backend 01 \u00b7 CT 101",
       "type": "row",
       "collapsed": false,
@@ -76,7 +93,7 @@
       }
     },
     {
-      "id": 13,
+      "id": 14,
       "title": "Requests per second",
       "type": "timeseries",
       "datasource": {
@@ -111,7 +128,7 @@
       }
     },
     {
-      "id": 14,
+      "id": 15,
       "title": "P95 latency",
       "type": "timeseries",
       "datasource": {
@@ -146,7 +163,7 @@
       }
     },
     {
-      "id": 15,
+      "id": 16,
       "title": "CPU quota utilization",
       "type": "timeseries",
       "datasource": {
@@ -181,7 +198,7 @@
       }
     },
     {
-      "id": 16,
+      "id": 17,
       "title": "CPU throttling",
       "type": "timeseries",
       "datasource": {
@@ -216,7 +233,7 @@
       }
     },
     {
-      "id": 17,
+      "id": 18,
       "title": "Memory utilization",
       "type": "stat",
       "datasource": {
@@ -252,7 +269,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 19,
       "title": "HTTP error rate",
       "type": "stat",
       "datasource": {
@@ -288,7 +305,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 20,
       "title": "Availability",
       "type": "stat",
       "datasource": {
@@ -352,7 +369,7 @@
       }
     },
     {
-      "id": 20,
+      "id": 21,
       "title": "Backend 02 \u00b7 CT 102",
       "type": "row",
       "collapsed": false,
@@ -365,7 +382,7 @@
       }
     },
     {
-      "id": 21,
+      "id": 22,
       "title": "Requests per second",
       "type": "timeseries",
       "datasource": {
@@ -400,7 +417,7 @@
       }
     },
     {
-      "id": 22,
+      "id": 23,
       "title": "P95 latency",
       "type": "timeseries",
       "datasource": {
@@ -435,7 +452,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 24,
       "title": "CPU quota utilization",
       "type": "timeseries",
       "datasource": {
@@ -470,7 +487,7 @@
       }
     },
     {
-      "id": 24,
+      "id": 25,
       "title": "CPU throttling",
       "type": "timeseries",
       "datasource": {
@@ -505,7 +522,7 @@
       }
     },
     {
-      "id": 25,
+      "id": 26,
       "title": "Memory utilization",
       "type": "stat",
       "datasource": {
@@ -541,7 +558,7 @@
       }
     },
     {
-      "id": 26,
+      "id": 27,
       "title": "HTTP error rate",
       "type": "stat",
       "datasource": {
@@ -577,7 +594,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 28,
       "title": "Availability",
       "type": "stat",
       "datasource": {
@@ -641,7 +658,7 @@
       }
     },
     {
-      "id": 28,
+      "id": 29,
       "title": "Backend 03 \u00b7 CT 103",
       "type": "row",
       "collapsed": false,
@@ -654,7 +671,7 @@
       }
     },
     {
-      "id": 29,
+      "id": 30,
       "title": "Requests per second",
       "type": "timeseries",
       "datasource": {
@@ -689,7 +706,7 @@
       }
     },
     {
-      "id": 30,
+      "id": 31,
       "title": "P95 latency",
       "type": "timeseries",
       "datasource": {
@@ -724,7 +741,7 @@
       }
     },
     {
-      "id": 31,
+      "id": 32,
       "title": "CPU quota utilization",
       "type": "timeseries",
       "datasource": {
@@ -759,7 +776,7 @@
       }
     },
     {
-      "id": 32,
+      "id": 33,
       "title": "CPU throttling",
       "type": "timeseries",
       "datasource": {
@@ -794,7 +811,7 @@
       }
     },
     {
-      "id": 33,
+      "id": 34,
       "title": "Memory utilization",
       "type": "stat",
       "datasource": {
@@ -830,7 +847,7 @@
       }
     },
     {
-      "id": 34,
+      "id": 35,
       "title": "HTTP error rate",
       "type": "stat",
       "datasource": {
@@ -866,7 +883,7 @@
       }
     },
     {
-      "id": 35,
+      "id": 36,
       "title": "Availability",
       "type": "stat",
       "datasource": {
@@ -948,7 +965,13 @@
           "refId": "A",
           "expr": "sum by(ctid)(rate(salt_requests_total{route=~\"/api/workload/.*\"}[1m]))"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        }
+      }
     },
     {
       "id": 4,
@@ -968,12 +991,14 @@
         {
           "refId": "A",
           "expr": "100 * rate(salt_ct_cpu_seconds_total{ctid=~\"101|102|103\"}[1m]) / on(ctid) salt_ct_quota_cores"
-        },
-        {
-          "refId": "B",
-          "expr": "rate(salt_ct_cpu_seconds_total{ctid=~\"101|102|103\"}[1m])"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        }
+      }
     },
     {
       "id": 5,
@@ -994,7 +1019,13 @@
           "refId": "A",
           "expr": "100 * rate(salt_ct_cpu_throttled_periods_total{ctid=~\"101|102|103\"}[1m]) / rate(salt_ct_cpu_periods_total{ctid=~\"101|102|103\"}[1m])"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        }
+      }
     },
     {
       "id": 6,
@@ -1015,7 +1046,13 @@
           "refId": "A",
           "expr": "100 * (sum(rate(salt_requests_total{route=~\"/api/workload/.*\",status=~\"[45]..\"}[1m])) or vector(0)) / sum(rate(salt_requests_total{route=~\"/api/workload/.*\"}[1m]))"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        }
+      }
     },
     {
       "id": 7,
@@ -1036,7 +1073,13 @@
           "refId": "A",
           "expr": "100 * salt_ct_memory_bytes{ctid=~\"101|102|103\"} / salt_ct_memory_limit_bytes"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        }
+      }
     },
     {
       "id": 8,
@@ -1076,25 +1119,35 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - sum(rate(salt_host_cpu_seconds_total{mode=\"idle\"}[1m])) / sum(rate(salt_host_cpu_seconds_total[1m])))"
+          "expr": "100 * (1 - sum(rate(salt_host_cpu_seconds_total{mode=\"idle\"}[1m])) / sum(rate(salt_host_cpu_seconds_total[1m])))",
+          "legendFormat": "Host CPU"
         },
         {
           "refId": "B",
-          "expr": "100 * (1 - salt_host_memory_available_bytes / salt_host_memory_total_bytes)"
+          "expr": "100 * (1 - salt_host_memory_available_bytes / salt_host_memory_total_bytes)",
+          "legendFormat": "Host memory"
         },
         {
           "refId": "C",
-          "expr": "100 * salt_host_root_used_bytes / salt_host_root_size_bytes"
+          "expr": "100 * salt_host_root_used_bytes / salt_host_root_size_bytes",
+          "legendFormat": "Root disk"
         },
         {
           "refId": "D",
-          "expr": "salt_host_thin_pool_percent"
+          "expr": "salt_host_thin_pool_percent",
+          "legendFormat": "Thin pool {{kind}}"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        }
+      }
     },
     {
       "id": 10,
-      "title": "Active requests",
+      "title": "Load balancer CPU quota utilization",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -1109,13 +1162,19 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "salt_active_requests"
+          "expr": "100 * rate(salt_ct_cpu_seconds_total{ctid=\"100\"}[1m]) / on(ctid) salt_ct_quota_cores{ctid=\"100\"}"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        }
+      }
     },
     {
       "id": 11,
-      "title": "Container network bytes/s",
+      "title": "Active requests",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -1130,13 +1189,40 @@
       "targets": [
         {
           "refId": "A",
+          "expr": "salt_active_requests"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Container network bytes/s",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "salt-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 79,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
           "expr": "rate(salt_ct_network_receive_bytes_total[1m])"
         },
         {
           "refId": "B",
           "expr": "rate(salt_ct_network_transmit_bytes_total[1m])"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0
+        }
+      }
     }
   ]
 }

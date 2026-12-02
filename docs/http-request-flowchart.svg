@@ -63,7 +63,7 @@
   <text class="detail" x="624" y="390">the fewest active connections</text>
 
   <rect class="node" x="235" y="455" width="290" height="53"/>
-  <text x="380" y="477">Process request on FastAPI</text>
+  <text x="380" y="477">Run the requested FastAPI endpoint</text>
   <text class="detail" x="380" y="498">CT 101, 102, or 103</text>
 
   <rect class="node terminal" x="235" y="534" width="290" height="46" rx="23"/>

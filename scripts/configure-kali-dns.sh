@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 connection=${NM_CONNECTION:?Set NM_CONNECTION to the active NetworkManager profile}
-device=${NM_DEVICE:?Set NM_DEVICE to the client's active interface}
+device=${NM_DEVICE:?Set NM_DEVICE to the active client interface}
 dns_server=${DNS_SERVER:?Set DNS_SERVER to the project DNS address}
 upstream_dns=${UPSTREAM_DNS:?Set UPSTREAM_DNS to a reachable resolver}
 [[ $dns_server =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]
